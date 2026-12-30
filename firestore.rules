@@ -1,0 +1,491 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(ownerId) {
+      return isVerified() && request.auth.uid == ownerId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'tahmidh923@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function marketExists(ownerId) {
+      return exists(/databases/$(database)/documents/markets/$(ownerId));
+    }
+
+    function isValidBoundedStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidNonNegNum(val, maxVal) {
+      return (val is int || val is float) && val >= 0 && val <= maxVal;
+    }
+
+    function isValidStrList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 400));
+    }
+
+    // Trusted admins registry (managed server-side / console only)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Entity validators (called on BOTH create and update; no existing()/diff() inside)
+    function isValidMarket(data, ownerId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == ownerId
+        && isValidBoundedStr(data.marketName, 1, 120)
+        && isValidBoundedStr(data.address, 0, 200)
+        && isValidBoundedStr(data.ownerName, 0, 100)
+        && isValidBoundedStr(data.ownerPhone, 0, 24)
+        && isValidBoundedStr(data.currencySymbol, 0, 8)
+        && isValidNonNegNum(data.defaultDueDay, 31)
+        && isValidNonNegNum(data.rentReminderStartDay, 31)
+        && isValidBoundedStr(data.bkashNumber, 0, 24)
+        && isValidBoundedStr(data.nagadNumber, 0, 24)
+        && data.autoMonthlyBilling is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidShop(data, ownerId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == ownerId
+        && isValidBoundedStr(data.code, 1, 40)
+        && isValidBoundedStr(data.name, 1, 120)
+        && isValidBoundedStr(data.floor, 0, 60)
+        && isValidNonNegNum(data.areaSqFt, 1000000)
+        && isValidNonNegNum(data.monthlyRent, 100000000)
+        && isValidNonNegNum(data.defaultServiceCharge, 10000000)
+        && data.status in ['occupied', 'vacant']
+        && isValidBoundedStr(data.tenantId, 0, 128)
+        && isValidBoundedStr(data.createdAtStr, 0, 32)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTenant(data, ownerId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == ownerId
+        && isValidBoundedStr(data.name, 1, 120)
+        && isValidBoundedStr(data.businessName, 0, 120)
+        && isValidBoundedStr(data.phone, 0, 30)
+        && isValidBoundedStr(data.nid, 0, 40)
+        && isValidBoundedStr(data.address, 0, 200)
+        && isValidBoundedStr(data.shopId, 0, 128)
+        && isValidNonNegNum(data.advancePaid, 100000000)
+        && isValidBoundedStr(data.moveInDate, 0, 32)
+        && data.hasPassword is bool
+        && data.isActive is bool
+        && data.approvalStatus in ['pending', 'approved', 'rejected']
+        && data.agreedToTerms is bool
+        && isValidBoundedStr(data.createdAtStr, 0, 32)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvoice(data, ownerId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == ownerId
+        && isValidBoundedStr(data.shopId, 1, 128)
+        && isValidBoundedStr(data.tenantId, 1, 128)
+        && isValidBoundedStr(data.month, 7, 10)
+        && isValidNonNegNum(data.baseRent, 100000000)
+        && isValidNonNegNum(data.electricityBill, 10000000)
+        && isValidNonNegNum(data.waterBill, 10000000)
+        && isValidNonNegNum(data.serviceCharge, 10000000)
+        && isValidNonNegNum(data.otherCharge, 10000000)
+        && isValidNonNegNum(data.previousDue, 100000000)
+        && isValidBoundedStr(data.note, 0, 300)
+        && isValidBoundedStr(data.dueDate, 0, 32)
+        && isValidBoundedStr(data.createdAtStr, 0, 32)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPayment(data, ownerId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == ownerId
+        && isValidBoundedStr(data.receiptNo, 0, 40)
+        && isValidBoundedStr(data.invoiceId, 1, 128)
+        && isValidBoundedStr(data.shopId, 1, 128)
+        && isValidBoundedStr(data.tenantId, 1, 128)
+        && isValidBoundedStr(data.month, 7, 10)
+        && isValidNonNegNum(data.amount, 100000000)
+        && data.method in ['cash', 'bkash', 'nagad', 'rocket', 'bank']
+        && isValidBoundedStr(data.transactionId, 0, 80)
+        && isValidBoundedStr(data.note, 0, 300)
+        && data.status in ['approved', 'pending', 'rejected']
+        && data.submittedBy in ['admin', 'tenant']
+        && isValidBoundedStr(data.paidAt, 0, 40)
+        && isValidBoundedStr(data.rejectReason, 0, 200)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotice(data, ownerId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == ownerId
+        && isValidBoundedStr(data.title, 1, 160)
+        && isValidBoundedStr(data.body, 0, 2000)
+        && data.priority in ['normal', 'urgent']
+        && isValidBoundedStr(data.createdAtStr, 0, 40)
+        && isValidBoundedStr(data.createdBy, 0, 100)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidComplaint(data, ownerId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == ownerId
+        && isValidBoundedStr(data.shopId, 0, 128)
+        && isValidBoundedStr(data.tenantId, 0, 128)
+        && isValidBoundedStr(data.subject, 1, 160)
+        && isValidBoundedStr(data.description, 0, 2000)
+        && data.status in ['open', 'in_progress', 'resolved']
+        && isValidBoundedStr(data.adminReply, 0, 1000)
+        && isValidBoundedStr(data.createdAtStr, 0, 40)
+        && isValidBoundedStr(data.updatedAtStr, 0, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAgreementConfig(data, ownerId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == ownerId
+        && isValidBoundedStr(data.stepLabelBn, 0, 120)
+        && isValidBoundedStr(data.stepLabelEn, 0, 120)
+        && isValidBoundedStr(data.headingBn, 0, 160)
+        && isValidBoundedStr(data.headingEn, 0, 160)
+        && isValidBoundedStr(data.introBn, 0, 400)
+        && isValidBoundedStr(data.introEn, 0, 400)
+        && isValidBoundedStr(data.hadithTitleBn, 0, 160)
+        && isValidBoundedStr(data.hadithTitleEn, 0, 160)
+        && isValidBoundedStr(data.agreeQuestionBn, 0, 240)
+        && isValidBoundedStr(data.agreeQuestionEn, 0, 240)
+        && isValidBoundedStr(data.pendingMessageBn, 0, 600)
+        && isValidBoundedStr(data.pendingMessageEn, 0, 600)
+        && isValidStrList(data.pledgeLinesBn, 25)
+        && isValidStrList(data.pledgeLinesEn, 25)
+        && isValidStrList(data.rulesBn, 30)
+        && isValidStrList(data.rulesEn, 30)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Root market document (settings & ownership anchor)
+    match /markets/{ownerId} {
+      allow get: if isValidId(ownerId) && (isOwner(ownerId) || isAdmin());
+      allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified()
+        && isValidId(ownerId)
+        && isOwner(ownerId)
+        && incoming().keys().hasAll([
+          'ownerId', 'marketName', 'address', 'ownerName', 'ownerPhone',
+          'currencySymbol', 'defaultDueDay', 'rentReminderStartDay',
+          'bkashNumber', 'nagadNumber', 'autoMonthlyBilling', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'ownerId', 'marketName', 'address', 'ownerName', 'ownerPhone',
+          'currencySymbol', 'defaultDueDay', 'rentReminderStartDay',
+          'bkashNumber', 'nagadNumber', 'autoMonthlyBilling', 'createdAt', 'updatedAt'
+        ])
+        && isValidMarket(incoming(), ownerId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(ownerId)
+        && isValidMarket(incoming(), ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isOwner(ownerId) || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'marketName', 'address', 'ownerName', 'ownerPhone',
+          'currencySymbol', 'defaultDueDay', 'rentReminderStartDay',
+          'bkashNumber', 'nagadNumber', 'autoMonthlyBilling', 'updatedAt'
+        ]);
+      allow delete: if isValidId(ownerId) && (isOwner(ownerId) || isAdmin());
+
+      match /shops/{shopId} {
+        allow get: if isValidId(ownerId) && isValidId(shopId) && (isOwner(ownerId) || isAdmin());
+        allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+        allow create: if isVerified()
+          && isValidId(ownerId)
+          && isValidId(shopId)
+          && (isOwner(ownerId) || isAdmin())
+          && incoming().keys().hasAll([
+            'ownerId', 'code', 'name', 'floor', 'areaSqFt', 'monthlyRent',
+            'defaultServiceCharge', 'status', 'tenantId', 'createdAtStr', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'code', 'name', 'floor', 'areaSqFt', 'monthlyRent',
+            'defaultServiceCharge', 'status', 'tenantId', 'createdAtStr', 'createdAt', 'updatedAt'
+          ])
+          && isValidShop(incoming(), ownerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && marketExists(ownerId);
+        allow update: if isVerified()
+          && isValidId(ownerId)
+          && isValidId(shopId)
+          && isValidShop(incoming(), ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (isOwner(ownerId) || isAdmin())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'code', 'name', 'floor', 'areaSqFt', 'monthlyRent',
+            'defaultServiceCharge', 'status', 'tenantId', 'createdAtStr', 'updatedAt'
+          ]);
+        allow delete: if isValidId(ownerId) && isValidId(shopId) && (isOwner(ownerId) || isAdmin());
+      }
+
+      match /tenants/{tenantId} {
+        allow get: if isValidId(ownerId) && isValidId(tenantId) && (isOwner(ownerId) || isAdmin());
+        allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+        allow create: if isVerified()
+          && isValidId(ownerId)
+          && isValidId(tenantId)
+          && (isOwner(ownerId) || isAdmin())
+          && incoming().keys().hasAll([
+            'ownerId', 'name', 'businessName', 'phone', 'nid', 'address',
+            'shopId', 'advancePaid', 'moveInDate', 'hasPassword', 'isActive',
+            'approvalStatus', 'agreedToTerms', 'createdAtStr', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'name', 'businessName', 'phone', 'nid', 'address',
+            'shopId', 'advancePaid', 'moveInDate', 'hasPassword', 'isActive',
+            'approvalStatus', 'agreedToTerms', 'createdAtStr', 'createdAt', 'updatedAt'
+          ])
+          && isValidTenant(incoming(), ownerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && marketExists(ownerId);
+        allow update: if isVerified()
+          && isValidId(ownerId)
+          && isValidId(tenantId)
+          && isValidTenant(incoming(), ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (isOwner(ownerId) || isAdmin())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'businessName', 'phone', 'nid', 'address',
+            'shopId', 'advancePaid', 'moveInDate', 'hasPassword', 'isActive',
+            'approvalStatus', 'agreedToTerms', 'createdAtStr', 'updatedAt'
+          ]);
+        allow delete: if isValidId(ownerId) && isValidId(tenantId) && (isOwner(ownerId) || isAdmin());
+      }
+
+      match /invoices/{invoiceId} {
+        allow get: if isValidId(ownerId) && isValidId(invoiceId) && (isOwner(ownerId) || isAdmin());
+        allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+        allow create: if isVerified()
+          && isValidId(ownerId)
+          && isValidId(invoiceId)
+          && (isOwner(ownerId) || isAdmin())
+          && incoming().keys().hasAll([
+            'ownerId', 'shopId', 'tenantId', 'month', 'baseRent', 'electricityBill',
+            'waterBill', 'serviceCharge', 'otherCharge', 'previousDue', 'note',
+            'dueDate', 'createdAtStr', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'shopId', 'tenantId', 'month', 'baseRent', 'electricityBill',
+            'waterBill', 'serviceCharge', 'otherCharge', 'previousDue', 'note',
+            'dueDate', 'createdAtStr', 'createdAt', 'updatedAt'
+          ])
+          && isValidInvoice(incoming(), ownerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && marketExists(ownerId);
+        allow update: if isVerified()
+          && isValidId(ownerId)
+          && isValidId(invoiceId)
+          && isValidInvoice(incoming(), ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (isOwner(ownerId) || isAdmin())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'shopId', 'tenantId', 'month', 'baseRent', 'electricityBill',
+            'waterBill', 'serviceCharge', 'otherCharge', 'previousDue', 'note',
+            'dueDate', 'createdAtStr', 'updatedAt'
+          ]);
+        allow delete: if isValidId(ownerId) && isValidId(invoiceId) && (isOwner(ownerId) || isAdmin());
+      }
+
+      match /payments/{paymentId} {
+        allow get: if isValidId(ownerId) && isValidId(paymentId) && (isOwner(ownerId) || isAdmin());
+        allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+        allow create: if isVerified()
+          && isValidId(ownerId)
+          && isValidId(paymentId)
+          && (isOwner(ownerId) || isAdmin())
+          && incoming().keys().hasAll([
+            'ownerId', 'receiptNo', 'invoiceId', 'shopId', 'tenantId', 'month',
+            'amount', 'method', 'transactionId', 'note', 'status', 'submittedBy',
+            'paidAt', 'rejectReason', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'receiptNo', 'invoiceId', 'shopId', 'tenantId', 'month',
+            'amount', 'method', 'transactionId', 'note', 'status', 'submittedBy',
+            'paidAt', 'rejectReason', 'createdAt', 'updatedAt'
+          ])
+          && isValidPayment(incoming(), ownerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && marketExists(ownerId);
+        allow update: if isVerified()
+          && isValidId(ownerId)
+          && isValidId(paymentId)
+          && isValidPayment(incoming(), ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (isOwner(ownerId) || isAdmin())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'receiptNo', 'invoiceId', 'shopId', 'tenantId', 'month',
+            'amount', 'method', 'transactionId', 'note', 'status', 'submittedBy',
+            'paidAt', 'rejectReason', 'updatedAt'
+          ]);
+        allow delete: if isValidId(ownerId) && isValidId(paymentId) && (isOwner(ownerId) || isAdmin());
+      }
+
+      match /notices/{noticeId} {
+        allow get: if isValidId(ownerId) && isValidId(noticeId) && (isOwner(ownerId) || isAdmin());
+        allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+        allow create: if isVerified()
+          && isValidId(ownerId)
+          && isValidId(noticeId)
+          && (isOwner(ownerId) || isAdmin())
+          && incoming().keys().hasAll([
+            'ownerId', 'title', 'body', 'priority', 'createdAtStr', 'createdBy', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'title', 'body', 'priority', 'createdAtStr', 'createdBy', 'createdAt', 'updatedAt'
+          ])
+          && isValidNotice(incoming(), ownerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && marketExists(ownerId);
+        allow update: if isVerified()
+          && isValidId(ownerId)
+          && isValidId(noticeId)
+          && isValidNotice(incoming(), ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (isOwner(ownerId) || isAdmin())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'body', 'priority', 'createdAtStr', 'createdBy', 'updatedAt'
+          ]);
+        allow delete: if isValidId(ownerId) && isValidId(noticeId) && (isOwner(ownerId) || isAdmin());
+      }
+
+      match /complaints/{complaintId} {
+        allow get: if isValidId(ownerId) && isValidId(complaintId) && (isOwner(ownerId) || isAdmin());
+        allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+        allow create: if isVerified()
+          && isValidId(ownerId)
+          && isValidId(complaintId)
+          && (isOwner(ownerId) || isAdmin())
+          && incoming().keys().hasAll([
+            'ownerId', 'shopId', 'tenantId', 'subject', 'description',
+            'status', 'adminReply', 'createdAtStr', 'updatedAtStr', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'shopId', 'tenantId', 'subject', 'description',
+            'status', 'adminReply', 'createdAtStr', 'updatedAtStr', 'createdAt', 'updatedAt'
+          ])
+          && isValidComplaint(incoming(), ownerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && marketExists(ownerId);
+        allow update: if isVerified()
+          && isValidId(ownerId)
+          && isValidId(complaintId)
+          && isValidComplaint(incoming(), ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (isOwner(ownerId) || isAdmin())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'shopId', 'tenantId', 'subject', 'description',
+            'status', 'adminReply', 'createdAtStr', 'updatedAtStr', 'updatedAt'
+          ]);
+        allow delete: if isValidId(ownerId) && isValidId(complaintId) && (isOwner(ownerId) || isAdmin());
+      }
+
+      match /config/{configId} {
+        allow get: if isValidId(ownerId) && isValidId(configId) && (isOwner(ownerId) || isAdmin());
+        allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+        allow create: if isVerified()
+          && isValidId(ownerId)
+          && isValidId(configId)
+          && (isOwner(ownerId) || isAdmin())
+          && incoming().keys().hasAll([
+            'ownerId', 'stepLabelBn', 'stepLabelEn', 'headingBn', 'headingEn',
+            'introBn', 'introEn', 'hadithTitleBn', 'hadithTitleEn',
+            'agreeQuestionBn', 'agreeQuestionEn', 'pendingMessageBn', 'pendingMessageEn',
+            'pledgeLinesBn', 'pledgeLinesEn', 'rulesBn', 'rulesEn', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'stepLabelBn', 'stepLabelEn', 'headingBn', 'headingEn',
+            'introBn', 'introEn', 'hadithTitleBn', 'hadithTitleEn',
+            'agreeQuestionBn', 'agreeQuestionEn', 'pendingMessageBn', 'pendingMessageEn',
+            'pledgeLinesBn', 'pledgeLinesEn', 'rulesBn', 'rulesEn', 'createdAt', 'updatedAt'
+          ])
+          && isValidAgreementConfig(incoming(), ownerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && marketExists(ownerId);
+        allow update: if isVerified()
+          && isValidId(ownerId)
+          && isValidId(configId)
+          && isValidAgreementConfig(incoming(), ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (isOwner(ownerId) || isAdmin())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'stepLabelBn', 'stepLabelEn', 'headingBn', 'headingEn',
+            'introBn', 'introEn', 'hadithTitleBn', 'hadithTitleEn',
+            'agreeQuestionBn', 'agreeQuestionEn', 'pendingMessageBn', 'pendingMessageEn',
+            'pledgeLinesBn', 'pledgeLinesEn', 'rulesBn', 'rulesEn', 'updatedAt'
+          ]);
+        allow delete: if isValidId(ownerId) && isValidId(configId) && (isOwner(ownerId) || isAdmin());
+      }
+    }
+  }
+}

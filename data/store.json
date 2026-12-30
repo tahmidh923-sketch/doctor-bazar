@@ -1,0 +1,115 @@
+{
+  "admin": null,
+  "settings": {
+    "marketName": "ডাক্তার বাজার",
+    "address": "মৃধারহাট, মুলাদী, বরিশাল",
+    "ownerName": "Safayet Hossain Tahmid",
+    "ownerPhone": "",
+    "ownerAvatar": "/owner-avatar.jpg",
+    "currencySymbol": "৳",
+    "defaultDueDay": 5,
+    "rentReminderStartDay": 4,
+    "bkashNumber": "01796221450",
+    "nagadNumber": "01796221450",
+    "bkashQr": "",
+    "nagadQr": "",
+    "applicationAgreement": {
+      "pledgeLinesBn": [
+        "ভেজাল নয়, বিশুদ্ধ পণ্য বিক্রি করুন।",
+        "ওজনে কম নয়, পূর্ণ ওজন দিন।",
+        "প্রতারণা নয়, সততার সঙ্গে ব্যবসা করুন।",
+        "হালাল উপার্জনেই প্রকৃত বরকত।"
+      ],
+      "pledgeLinesEn": [
+        "Do not sell adulterated goods — sell pure products.",
+        "Do not underweigh — give full weight.",
+        "Do not deceive — do business with honesty.",
+        "True blessing lies in halal earnings."
+      ],
+      "stepLabelBn": "ধাপ ১ / ২ · নির্দেশনা ও চুক্তিনামা",
+      "stepLabelEn": "Step 1 of 2 · Market Agreement",
+      "headingBn": "দোকান ভাড়ার নির্দেশনা ও চুক্তিনামা",
+      "headingEn": "Shop Rules & Agreement",
+      "introBn": "নতুন দোকানদার হিসেবে আবেদন করার আগে নিচের শর্তগুলো মনোযোগ দিয়ে পড়ুন:",
+      "introEn": "Please read all rules carefully before applying:",
+      "rulesBn": [
+        "প্রতি মাসের ৫ তারিখের মধ্যে নিয়মিত দোকান ভাড়া পরিশোধ করে রসিদ সংগ্রহ করতে হবে।",
+        "দোকানের শাটার, তালা, লাইট, ফ্যান বা ভেতরের কোনো অংশ নষ্ট হলে তার মেরামত ও খরচ দোকানদার নিজ দায়িত্বে বহন করবেন।",
+        "প্রতি মাসের ব্যবহৃত বিদ্যুৎ বিল (কারেন্ট বিল) সংশ্লিষ্ট দোকানদার নিজ দায়িত্বে নির্ধারিত সময়ে পরিশোধ করবেন।",
+        "দোকানের সামনে ও ভেতরে সর্বদা পরিষ্কার-পরিচ্ছন্ন রাখতে হবে এবং বন্ধের সময় শাটার, তালা ও বিদ্যুৎ সুইচ ভালোভাবে বন্ধ করতে হবে।",
+        "ছাদ, দেয়াল বা মূল কাঠামোতে বড় কোনো সমস্যা দেখা দিলে সাথে সাথে বাজার কর্তৃপক্ষকে জানাতে হবে।",
+        "বাজারে সকলের সাথে ভদ্র ও সৌহার্দ্যপূর্ণ আচরণ বজায় রাখতে হবে এবং চলাচলের রাস্তায় মালামাল রাখা যাবে না।",
+        "এই চুক্তিনামায় সম্মতি দিয়ে ফর্ম জমা দিলে অ্যাডমিন অনুমোদনের পরই আপনার নাম্বার ও পাসওয়ার্ড দিয়ে লগইন চালু হবে।"
+      ],
+      "rulesEn": [
+        "Monthly shop rent must be paid by the 5th of every month with a proper receipt.",
+        "Any damage to the shutter, lock, light, fan, or interior must be repaired by the shopkeeper at their own cost.",
+        "Monthly electricity bills must be paid on time by the shopkeeper.",
+        "Keep the shop clean inside and out, and lock shutters, padlocks, and switches securely when closing.",
+        "Report any major structural damage (roof, wall, or foundation) to market management immediately.",
+        "Maintain mutual respect and discipline; keep walkways clear of goods.",
+        "Account activation requires Admin approval after verifying this agreement."
+      ],
+      "hadithTitleBn": "নবীজির (ﷺ) ব্যবসা বিষয়ক মূল্যবান বাণী:",
+      "hadithTitleEn": "Sayings of Prophet Muhammad (ﷺ) on Honest Trade:",
+      "hadithsBn": [
+        {
+          "quote": "“সত্যবাদী ও বিশ্বস্ত ব্যবসায়ী কিয়ামতের দিন নবী, সিদ্দিক ও শহীদদের সঙ্গে থাকবে।”",
+          "reference": "— জামে তিরমিযি: ১২০৯"
+        },
+        {
+          "quote": "“যে ব্যক্তি প্রতারণা করে, সে আমাদের অন্তর্ভুক্ত নয়।”",
+          "reference": "— সহিহ মুসলিম: ১০১"
+        },
+        {
+          "quote": "“আল্লাহ সেই বান্দার প্রতি রহমত করুন, যে ক্রয়-বিক্রয় এবং পাওনা আদায়ের ক্ষেত্রে উদার ও নম্র আচরণ করে।”",
+          "reference": "— সহিহ বুখারি: ২০৭৬"
+        }
+      ],
+      "hadithsEn": [
+        {
+          "quote": "“The truthful and trustworthy merchant will be with the prophets, the truthful, and the martyrs.”",
+          "reference": "— Jami' at-Tirmidhi: 1209"
+        },
+        {
+          "quote": "“Whoever cheats us is not one of us.”",
+          "reference": "— Sahih Muslim: 101"
+        },
+        {
+          "quote": "“May Allah have mercy on a person who is lenient when selling, when buying, and when asking for payment.”",
+          "reference": "— Sahih al-Bukhari: 2076"
+        }
+      ],
+      "agreeQuestionBn": "আপনি কি উপরের সকল নির্দেশনা ও চুক্তিনামা মেনে নিচ্ছেন?",
+      "agreeQuestionEn": "Do you accept all the rules and agreement above?",
+      "pendingMessageBn": "আপনার আবেদন ও চুক্তিনামা বাজার কর্তৃপক্ষের কাছে পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করলে আপনি এই মোবাইল নাম্বার ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।",
+      "pendingMessageEn": "Your signed agreement and application have been sent to market management. Once the Admin approves, you can sign in using your mobile number and password."
+    },
+    "autoMonthlyBilling": true
+  },
+  "shops": [],
+  "tenants": [],
+  "invoices": [],
+  "payments": [],
+  "notices": [
+    {
+      "id": "ntc_rules_2026",
+      "title": "দোকান পরিচালনা, শাটার মেরামত ও বিদ্যুৎ বিল সংক্রান্ত জরুরি নীতিমালা",
+      "body": "ডাক্তার বাজারের সকল সম্মানিত দোকানদার ভাইদের সদয় অবগতির জন্য নিচের নিয়মাবলি মেনে চলার অনুরোধ করা হলো:\n\n১. শাটার ও দোকানের মেরামত: দোকানের শাটার, তালা, লাইট, ফ্যান বা ভেতরের কোনো অংশ নষ্ট হলে তার মেরামত ও খরচ সংশ্লিষ্ট দোকানদার নিজ দায়িত্বে বহন করবেন।\n২. বিদ্যুৎ বিল (কারেন্ট বিল): প্রতি মাসের ব্যবহৃত বিদ্যুৎ বিল সংশ্লিষ্ট দোকানদার নিজ দায়িত্বে নির্ধারিত সময়ের মধ্যে পরিশোধ করবেন।\n৩. ভাড়া পরিশোধের সময়: প্রতি মাসের ৫ তারিখের মধ্যে দোকান ভাড়া পরিশোধ করে রসিদ সংগ্রহ করার অনুরোধ করা হলো।\n৪. পরিচ্ছন্নতা ও নিরাপত্তা: দোকানের সামনে ও ভেতরে সর্বদা পরিষ্কার-পরিচ্ছন্ন রাখবেন, ময়লা নির্দিষ্ট স্থানে ফেলবেন এবং দোকান বন্ধের সময় শাটার, তালা ও বিদ্যুৎ সুইচ ভালোভাবে বন্ধ করে যাবেন।\n৫. বড় ধরনের ক্ষতি: ছাদ, দেয়াল বা মূল কাঠামোতে বড় কোনো সমস্যা দেখা দিলে দেরি না করে দ্রুত বাজার কর্তৃপক্ষকে অবহিত করবেন।\n৬. শৃঙ্খলা ও সৌহার্দ্য: বাজারে সকলের সাথে ভদ্র ও সৌহার্দ্যপূর্ণ আচরণ বজায় রাখবেন এবং চলাচলের রাস্তায় মালামাল রেখে পথ আটকাবেন না।\n\nসকলের সহযোগিতায় আমাদের ডাক্তার বাজার থাকুক নিরাপদ, পরিচ্ছন্ন ও সুন্দর। — বাজার কর্তৃপক্ষ, মৃধারহাট, মুলাদী, বরিশাল।",
+      "priority": "urgent",
+      "createdAt": "2026-12-21",
+      "createdBy": "বাজার কর্তৃপক্ষ"
+    },
+    {
+      "id": "ntc_7b566dc5",
+      "title": "প্রতি মাসের ৫ তারিখের মধ্যে ভাড়া পরিশোধের অনুরোধ",
+      "body": "ডাক্তার বাজারের সকল সম্মানিত দোকানদার ভাইদের জানানো যাচ্ছে যে, প্রতি মাসের ৫ তারিখের মধ্যে দোকান ভাড়া ও বিদ্যুৎ বিল পরিশোধ করে রসিদ সংগ্রহ করার অনুরোধ করা হলো। সময়মতো ভাড়া দিলে হিসাব পরিষ্কার থাকে ও সবার জন্য সুবিধা হয়।",
+      "priority": "urgent",
+      "createdAt": "2026-12-20",
+      "createdBy": "বাজার কর্তৃপক্ষ"
+    }
+  ],
+  "complaints": [],
+  "receiptSeq": 26101,
+  "sessionSecret": "ce6993a703cafb9027ca0bc79bb8658f28d029c8993b72de2ee5270dd5e4a8b6"
+}
