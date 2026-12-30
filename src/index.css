@@ -904,17 +904,6 @@ html.dark .hero-showcase-bg {
   );
 }
 
-@keyframes introStageWake {
-  0% {
-    opacity: 0;
-    transform: scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 .intro-video-stage {
   background: radial-gradient(
     circle at 50% 42%,
@@ -924,9 +913,7 @@ html.dark .hero-showcase-bg {
     #011712 100%
   );
   box-shadow: 0 26px 60px -24px rgba(0, 0, 0, 0.72);
-  opacity: 0;
   will-change: transform, opacity;
-  animation: introStageWake 520ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
 }
 
 .intro-splash-halo {
@@ -936,9 +923,7 @@ html.dark .hero-showcase-bg {
     rgba(16, 185, 129, 0.14) 46%,
     rgba(2, 29, 23, 0) 76%
   );
-  opacity: 0;
   will-change: transform, opacity;
-  animation: introHaloWake 1.2s cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
 }
 
 .intro-arch-inner-glow {
@@ -948,121 +933,17 @@ html.dark .hero-showcase-bg {
     rgba(229, 193, 102, 0.14) 46%,
     rgba(4, 41, 32, 0) 74%
   );
-  opacity: 0;
   will-change: transform, opacity;
-  animation: introArchBackdropGlow 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1.05s both;
-}
-
-.intro-arch-outer-cw {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  animation: introArchDrawOuter 1.2s cubic-bezier(0.37, 0, 0.63, 1) 420ms forwards;
-}
-
-.intro-arch-inner-cw {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  animation: introArchDrawInner 1.1s cubic-bezier(0.37, 0, 0.63, 1) 640ms forwards;
 }
 
 .intro-logo-art-wrap {
-  opacity: 0;
   -webkit-mask-image: radial-gradient(ellipse 58% 46% at 50% 56%, #000 58%, transparent 93%);
   mask-image: radial-gradient(ellipse 58% 46% at 50% 56%, #000 58%, transparent 93%);
   will-change: transform, opacity, filter;
-  animation:
-    introLogoMaterialize 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1.25s both,
-    introLogoAliveBreath 3.2s ease-in-out 2.5s infinite;
-}
-
-.intro-comet-arc {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  opacity: 0;
-  animation: introSweepDrawHold 850ms cubic-bezier(0.22, 1, 0.36, 1) 2.02s forwards;
-}
-
-.intro-star-top {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation:
-    introStarPopHold 520ms cubic-bezier(0.22, 1, 0.36, 1) 2.58s forwards,
-    introStarSoftTwinkle 2.2s ease-in-out 3.15s infinite;
-}
-
-.intro-star-left {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation:
-    introStarPopHold 480ms cubic-bezier(0.22, 1, 0.36, 1) 2.2s forwards,
-    introStarSoftTwinkle 2.6s ease-in-out 2.75s infinite;
-}
-
-.intro-star-right {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation:
-    introStarPopHold 480ms cubic-bezier(0.22, 1, 0.36, 1) 2.4s forwards,
-    introStarSoftTwinkle 2.4s ease-in-out 2.95s infinite;
-}
-
-.intro-emblem-title {
-  opacity: 0;
-  will-change: transform, opacity;
-  animation: introTitleGlowIn 620ms cubic-bezier(0.22, 1, 0.36, 1) 2.38s both;
-}
-
-.intro-emblem-divider {
-  opacity: 0;
-  transform-origin: center;
-  will-change: transform, opacity;
-  animation: introDividerExpand 480ms cubic-bezier(0.22, 1, 0.36, 1) 2.58s both;
-}
-
-.intro-emblem-sub {
-  opacity: 0;
-  will-change: transform, opacity;
-  animation: introTitleGlowIn 540ms cubic-bezier(0.22, 1, 0.36, 1) 2.68s both;
-}
-
-.intro-stagger-1 {
-  opacity: 0;
-  will-change: transform, opacity;
-  animation: introStaggerRise 540ms cubic-bezier(0.22, 1, 0.36, 1) 2.65s both;
-}
-
-.intro-stagger-2 {
-  opacity: 0;
-  will-change: transform, opacity;
-  animation: introStaggerRise 540ms cubic-bezier(0.22, 1, 0.36, 1) 2.8s both;
-}
-
-.intro-stagger-3 {
-  opacity: 0;
-  will-change: transform, opacity;
-  animation: introStaggerRise 520ms cubic-bezier(0.22, 1, 0.36, 1) 2.9s both;
-}
-
-.intro-stagger-4 {
-  opacity: 0;
-  will-change: transform, opacity;
-  animation: introStaggerRise 480ms cubic-bezier(0.22, 1, 0.36, 1) 2.95s both;
 }
 
 .intro-enter-pulse {
-  opacity: 0;
-  animation:
-    introStaggerRise 480ms cubic-bezier(0.22, 1, 0.36, 1) 2.88s both,
-    introButtonPulse 2s ease-out 3.45s infinite;
-}
-
-.intro-progress-fill {
-  transform-origin: left center;
-  will-change: transform;
-  animation: introProgressFill linear both;
+  animation: introButtonPulse 2s ease-out 3.1s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1085,51 +966,8 @@ html.dark .hero-showcase-bg {
   .phone-live-dot,
   .phone-live-bar,
   .phone-live-btn,
-  .intro-video-stage,
-  .intro-splash-halo,
-  .intro-arch-inner-glow,
-  .intro-arch-outer-cw,
-  .intro-arch-inner-cw,
-  .intro-logo-art-wrap,
-  .intro-comet-arc,
-  .intro-star-top,
-  .intro-star-left,
-  .intro-star-right,
-  .intro-emblem-title,
-  .intro-emblem-divider,
-  .intro-emblem-sub,
-  .intro-stagger-1,
-  .intro-stagger-2,
-  .intro-stagger-3,
-  .intro-stagger-4,
-  .intro-enter-pulse,
-  .intro-progress-fill {
-    animation: none !important;
-  }
-
-  .intro-arch-outer-cw,
-  .intro-arch-inner-cw,
-  .intro-comet-arc {
-    stroke-dashoffset: 0 !important;
-    opacity: 1 !important;
-  }
-
-  .intro-video-stage,
-  .intro-splash-halo,
-  .intro-arch-inner-glow,
-  .intro-logo-art-wrap,
-  .intro-star-top,
-  .intro-star-left,
-  .intro-star-right,
-  .intro-emblem-title,
-  .intro-emblem-divider,
-  .intro-emblem-sub,
-  .intro-stagger-1,
-  .intro-stagger-2,
-  .intro-stagger-3,
-  .intro-stagger-4,
   .intro-enter-pulse {
-    opacity: 1 !important;
+    animation: none !important;
   }
 
   .hero-live-headline {
