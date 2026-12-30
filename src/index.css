@@ -706,43 +706,153 @@ html.dark .hero-showcase-bg {
   animation: phoneBadgeGlow 2.8s ease-in-out infinite;
 }
 
-@keyframes introLogoWake {
+@keyframes introArchDrawOuter {
   0% {
+    stroke-dashoffset: 100;
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.76);
   }
-  30% {
-    opacity: 0.35;
-    transform: translate3d(0, 5px, 0) scale(0.88);
+  8% {
+    opacity: 1;
   }
   100% {
+    stroke-dashoffset: 0;
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-@keyframes introEmblemCard {
+@keyframes introArchDrawInner {
   0% {
+    stroke-dashoffset: 100;
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.92);
+  }
+  12% {
+    opacity: 0.92;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.92;
+  }
+}
+
+@keyframes introLogoMaterialize {
+  0% {
+    opacity: 0.04;
+    transform: scale(0.88);
+    filter: brightness(0.14) saturate(0.2);
+  }
+  38% {
+    opacity: 0.35;
+    transform: scale(0.94);
+    filter: brightness(0.45) saturate(0.6);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1.02);
+    filter: brightness(1.08) saturate(1.08);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: scale(1);
+    filter: brightness(1) saturate(1);
+  }
+}
+
+@keyframes introLogoAliveBreath {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    transform: scale(1.032) translateY(-2px);
+  }
+}
+
+@keyframes introCometArc {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  72% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+@keyframes introStarTwinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.35) rotate(0deg);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.18) rotate(12deg);
+  }
+  70% {
+    opacity: 0.65;
+    transform: scale(0.85) rotate(22deg);
+  }
+}
+
+@keyframes introArchBackdropGlow {
+  0% {
+    opacity: 0.15;
+    transform: scale(0.75);
+  }
+  60% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+}
+
+@keyframes introTitleGlowIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  35% {
+    opacity: 0.28;
+    transform: translate3d(0, 5px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes introDividerExpand {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
   }
 }
 
 @keyframes introHaloWake {
   0% {
     opacity: 0;
-    transform: scale(0.55);
+    transform: scale(0.6);
   }
   65% {
     opacity: 1;
-    transform: scale(1.1);
+    transform: scale(1.08);
   }
   100% {
-    opacity: 0.85;
+    opacity: 0.88;
     transform: scale(1);
   }
 }
@@ -750,11 +860,25 @@ html.dark .hero-showcase-bg {
 @keyframes introStaggerRise {
   0% {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 12px, 0);
   }
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes introButtonPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 14px 34px -12px rgba(229, 193, 102, 0.52),
+      0 0 0 0 rgba(229, 193, 102, 0.42);
+  }
+  50% {
+    box-shadow:
+      0 16px 38px -10px rgba(229, 193, 102, 0.68),
+      0 0 0 11px rgba(229, 193, 102, 0);
   }
 }
 
@@ -767,45 +891,144 @@ html.dark .hero-showcase-bg {
   }
 }
 
-.intro-emblem-card {
-  will-change: transform, opacity;
-  animation: introEmblemCard 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.intro-backdrop-radial {
+  background: radial-gradient(
+    ellipse 85% 65% at 50% 34%,
+    #0b5040 0%,
+    #053126 42%,
+    #021d17 78%,
+    #01130f 100%
+  );
 }
 
-.intro-splash-logo {
-  will-change: transform, opacity;
-  animation: introLogoWake 1.25s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+.intro-emblem-card {
+  background: radial-gradient(
+    circle at 50% 42%,
+    #084335 0%,
+    #042920 62%,
+    #021b15 100%
+  );
 }
 
 .intro-splash-halo {
   background: radial-gradient(
     circle,
     rgba(229, 193, 102, 0.24) 0%,
-    rgba(16, 185, 129, 0.1) 48%,
-    rgba(3, 39, 31, 0) 76%
+    rgba(16, 185, 129, 0.12) 48%,
+    rgba(2, 29, 23, 0) 76%
   );
   will-change: transform, opacity;
-  animation: introHaloWake 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: introHaloWake 2.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.intro-arch-inner-glow {
+  background: radial-gradient(
+    circle,
+    rgba(34, 197, 94, 0.22) 0%,
+    rgba(229, 193, 102, 0.16) 44%,
+    rgba(4, 41, 32, 0) 74%
+  );
+  will-change: transform, opacity;
+  animation: introArchBackdropGlow 2.4s cubic-bezier(0.22, 1, 0.36, 1) 700ms both;
+}
+
+.intro-arch-outer-left {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: introArchDrawOuter 1.15s cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+}
+
+.intro-arch-outer-right {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: introArchDrawOuter 1.15s cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+}
+
+.intro-arch-inner-left {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: introArchDrawInner 1.05s cubic-bezier(0.22, 1, 0.36, 1) 360ms forwards;
+}
+
+.intro-arch-inner-right {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: introArchDrawInner 1.05s cubic-bezier(0.22, 1, 0.36, 1) 360ms forwards;
+}
+
+.intro-logo-art-wrap {
+  -webkit-mask-image: radial-gradient(ellipse 56% 52% at 50% 50%, #000 62%, transparent 98%);
+  mask-image: radial-gradient(ellipse 56% 52% at 50% 50%, #000 62%, transparent 98%);
+  will-change: transform, opacity, filter;
+  animation:
+    introLogoMaterialize 1.65s cubic-bezier(0.22, 1, 0.36, 1) 820ms both,
+    introLogoAliveBreath 3.2s ease-in-out 2.55s infinite;
+}
+
+.intro-comet-arc {
+  stroke-dasharray: 44 100;
+  stroke-dashoffset: 100;
+  animation: introCometArc 1.65s cubic-bezier(0.22, 1, 0.36, 1) 1.55s both;
+}
+
+.intro-star-top {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: introStarTwinkle 2.4s ease-in-out 1.45s infinite;
+}
+
+.intro-star-left {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: introStarTwinkle 2.6s ease-in-out 1.95s infinite;
+}
+
+.intro-star-right {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: introStarTwinkle 2.2s ease-in-out 2.25s infinite;
+}
+
+.intro-emblem-title {
+  will-change: transform, opacity;
+  animation: introTitleGlowIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1.85s both;
+}
+
+.intro-emblem-divider {
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: introDividerExpand 760ms cubic-bezier(0.22, 1, 0.36, 1) 2.25s both;
+}
+
+.intro-emblem-sub {
+  will-change: transform, opacity;
+  animation: introTitleGlowIn 900ms cubic-bezier(0.22, 1, 0.36, 1) 2.42s both;
 }
 
 .intro-stagger-1 {
   will-change: transform, opacity;
-  animation: introStaggerRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 360ms both;
+  animation: introStaggerRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
 }
 
 .intro-stagger-2 {
   will-change: transform, opacity;
-  animation: introStaggerRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 540ms both;
+  animation: introStaggerRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 620ms both;
 }
 
 .intro-stagger-3 {
   will-change: transform, opacity;
-  animation: introStaggerRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 720ms both;
+  animation: introStaggerRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 820ms both;
 }
 
 .intro-stagger-4 {
   will-change: transform, opacity;
-  animation: introStaggerRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 900ms both;
+  animation: introStaggerRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 1020ms both;
+}
+
+.intro-enter-pulse {
+  animation:
+    introStaggerRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 1060ms both,
+    introButtonPulse 2.1s ease-out 1.9s infinite;
 }
 
 .intro-progress-fill {
@@ -835,14 +1058,35 @@ html.dark .hero-showcase-bg {
   .phone-live-bar,
   .phone-live-btn,
   .intro-emblem-card,
-  .intro-splash-logo,
   .intro-splash-halo,
+  .intro-arch-inner-glow,
+  .intro-arch-outer-left,
+  .intro-arch-outer-right,
+  .intro-arch-inner-left,
+  .intro-arch-inner-right,
+  .intro-logo-art-wrap,
+  .intro-comet-arc,
+  .intro-star-top,
+  .intro-star-left,
+  .intro-star-right,
+  .intro-emblem-title,
+  .intro-emblem-divider,
+  .intro-emblem-sub,
   .intro-stagger-1,
   .intro-stagger-2,
   .intro-stagger-3,
   .intro-stagger-4,
+  .intro-enter-pulse,
   .intro-progress-fill {
     animation: none !important;
+  }
+
+  .intro-arch-outer-left,
+  .intro-arch-outer-right,
+  .intro-arch-inner-left,
+  .intro-arch-inner-right {
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
   }
 
   .hero-live-headline {
