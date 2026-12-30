@@ -932,28 +932,16 @@ html.dark .hero-showcase-bg {
   animation: introArchBackdropGlow 2.4s cubic-bezier(0.22, 1, 0.36, 1) 700ms both;
 }
 
-.intro-arch-outer-left {
+.intro-arch-outer-cw {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  animation: introArchDrawOuter 1.15s cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+  animation: introArchDrawOuter 1.65s cubic-bezier(0.37, 0, 0.63, 1) 80ms forwards;
 }
 
-.intro-arch-outer-right {
+.intro-arch-inner-cw {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  animation: introArchDrawOuter 1.15s cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
-}
-
-.intro-arch-inner-left {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  animation: introArchDrawInner 1.05s cubic-bezier(0.22, 1, 0.36, 1) 360ms forwards;
-}
-
-.intro-arch-inner-right {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  animation: introArchDrawInner 1.05s cubic-bezier(0.22, 1, 0.36, 1) 360ms forwards;
+  animation: introArchDrawInner 1.5s cubic-bezier(0.37, 0, 0.63, 1) 280ms forwards;
 }
 
 .intro-logo-art-wrap {
@@ -961,74 +949,77 @@ html.dark .hero-showcase-bg {
   mask-image: radial-gradient(ellipse 56% 52% at 50% 50%, #000 62%, transparent 98%);
   will-change: transform, opacity, filter;
   animation:
-    introLogoMaterialize 1.65s cubic-bezier(0.22, 1, 0.36, 1) 820ms both,
-    introLogoAliveBreath 3.2s ease-in-out 2.55s infinite;
+    introLogoMaterialize 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1.55s both,
+    introLogoAliveBreath 3.2s ease-in-out 2.75s infinite;
 }
 
 .intro-comet-arc {
   stroke-dasharray: 44 100;
   stroke-dashoffset: 100;
-  animation: introCometArc 1.65s cubic-bezier(0.22, 1, 0.36, 1) 1.55s both;
+  animation: introCometArc 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1.95s both;
 }
 
 .intro-star-top {
+  opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
-  animation: introStarTwinkle 2.4s ease-in-out 1.45s infinite;
+  animation: introStarTwinkle 2.4s ease-in-out 1.75s infinite;
 }
 
 .intro-star-left {
+  opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
-  animation: introStarTwinkle 2.6s ease-in-out 1.95s infinite;
+  animation: introStarTwinkle 2.6s ease-in-out 2.1s infinite;
 }
 
 .intro-star-right {
+  opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
-  animation: introStarTwinkle 2.2s ease-in-out 2.25s infinite;
+  animation: introStarTwinkle 2.2s ease-in-out 2.35s infinite;
 }
 
 .intro-emblem-title {
   will-change: transform, opacity;
-  animation: introTitleGlowIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1.85s both;
+  animation: introTitleGlowIn 750ms cubic-bezier(0.22, 1, 0.36, 1) 2.05s both;
 }
 
 .intro-emblem-divider {
   transform-origin: center;
   will-change: transform, opacity;
-  animation: introDividerExpand 760ms cubic-bezier(0.22, 1, 0.36, 1) 2.25s both;
+  animation: introDividerExpand 620ms cubic-bezier(0.22, 1, 0.36, 1) 2.32s both;
 }
 
 .intro-emblem-sub {
   will-change: transform, opacity;
-  animation: introTitleGlowIn 900ms cubic-bezier(0.22, 1, 0.36, 1) 2.42s both;
+  animation: introTitleGlowIn 680ms cubic-bezier(0.22, 1, 0.36, 1) 2.45s both;
 }
 
 .intro-stagger-1 {
   will-change: transform, opacity;
-  animation: introStaggerRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
+  animation: introStaggerRise 680ms cubic-bezier(0.22, 1, 0.36, 1) 2.35s both;
 }
 
 .intro-stagger-2 {
   will-change: transform, opacity;
-  animation: introStaggerRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 620ms both;
+  animation: introStaggerRise 680ms cubic-bezier(0.22, 1, 0.36, 1) 2.55s both;
 }
 
 .intro-stagger-3 {
   will-change: transform, opacity;
-  animation: introStaggerRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 820ms both;
+  animation: introStaggerRise 680ms cubic-bezier(0.22, 1, 0.36, 1) 2.75s both;
 }
 
 .intro-stagger-4 {
   will-change: transform, opacity;
-  animation: introStaggerRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 1020ms both;
+  animation: introStaggerRise 680ms cubic-bezier(0.22, 1, 0.36, 1) 2.9s both;
 }
 
 .intro-enter-pulse {
   animation:
-    introStaggerRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 1060ms both,
-    introButtonPulse 2.1s ease-out 1.9s infinite;
+    introStaggerRise 650ms cubic-bezier(0.22, 1, 0.36, 1) 2.85s both,
+    introButtonPulse 2.1s ease-out 3.55s infinite;
 }
 
 .intro-progress-fill {
@@ -1060,10 +1051,8 @@ html.dark .hero-showcase-bg {
   .intro-emblem-card,
   .intro-splash-halo,
   .intro-arch-inner-glow,
-  .intro-arch-outer-left,
-  .intro-arch-outer-right,
-  .intro-arch-inner-left,
-  .intro-arch-inner-right,
+  .intro-arch-outer-cw,
+  .intro-arch-inner-cw,
   .intro-logo-art-wrap,
   .intro-comet-arc,
   .intro-star-top,
@@ -1081,10 +1070,8 @@ html.dark .hero-showcase-bg {
     animation: none !important;
   }
 
-  .intro-arch-outer-left,
-  .intro-arch-outer-right,
-  .intro-arch-inner-left,
-  .intro-arch-inner-right {
+  .intro-arch-outer-cw,
+  .intro-arch-inner-cw {
     stroke-dashoffset: 0 !important;
     opacity: 1 !important;
   }
