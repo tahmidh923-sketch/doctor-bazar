@@ -193,7 +193,7 @@ export function IntroSplash({ ready, marketName = 'ডাক্তার বা�
 
         {/* Subtitle & Market Address */}
         <p className="intro-stagger-3 mt-1.5 max-w-[30ch] text-[12px] font-medium leading-relaxed text-[#D8E5DF]/90 sm:mt-2 sm:text-[13.5px]">
-          মাসিক ভাড়া, বকেয়া, রসিদ ও মদিনার আযান
+          মাসিক ভাড়া, বকেয়া, রসিদ, ও মদিনার আযান
           <span className="block text-[#D8E5DF]/78">মৃধারহাট, মুলাদী, বরিশাল</span>
         </p>
 
