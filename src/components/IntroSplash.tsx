@@ -6,7 +6,7 @@ interface IntroSplashProps {
   marketName?: string;
 }
 
-const AUTO_ENTER_MS = 4800;
+const AUTO_ENTER_MS = 5000;
 
 export function IntroSplash({ ready, marketName = 'ডাক্তার বাজার' }: IntroSplashProps) {
   const [timeUp, setTimeUp] = useState(false);
@@ -47,122 +47,124 @@ export function IntroSplash({ ready, marketName = 'ডাক্তার বা�
         fading ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
-      {/* Subtle golden glow centered behind the Islamic mihrab arch */}
+      {/* Subtle emerald/gold glow behind the velvet logo stage */}
       <div
         aria-hidden="true"
         className="intro-splash-halo pointer-events-none fixed left-1/2 top-[30%] h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full"
       />
 
       <div className="relative z-10 flex w-full max-w-[360px] flex-col items-center sm:max-w-[460px]">
-        {/* Clockwise Islamic Mihrab Arch Stage */}
-        <div className="relative flex h-[194px] w-[206px] items-center justify-center sm:h-[222px] sm:w-[236px]">
-          {/* Soft inner emerald/gold bloom behind the logo once arch closes */}
-          <div
-            aria-hidden="true"
-            className="intro-arch-inner-glow pointer-events-none absolute inset-4 rounded-full"
-          />
-
-          {/* Feathered logo artwork — blooms gently inside after the arch is drawn */}
-          <div className="intro-logo-art-wrap relative z-10 mt-6 flex h-[142px] w-[142px] items-center justify-center sm:mt-7 sm:h-[164px] sm:w-[164px]">
-            <img
-              src="/dokan-bhara-512.png"
-              alt={marketName}
-              className="h-full w-full object-contain drop-shadow-[0_12px_26px_rgba(0,0,0,0.5)]"
+        {/* Borderless Velvet Emerald Stage Card matching reference video proportions */}
+        <div className="intro-video-stage flex w-full max-w-[292px] flex-col items-center rounded-[22px] px-5 pb-5 pt-4 sm:max-w-[336px] sm:rounded-[24px] sm:px-6 sm:pb-6 sm:pt-5">
+          {/* Double Golden Pointed Islamic Arch with silhouette-to-light logo & persistent sweeping arc */}
+          <div className="relative flex h-[178px] w-[190px] items-center justify-center sm:h-[208px] sm:w-[222px]">
+            <div
+              aria-hidden="true"
+              className="intro-arch-inner-glow pointer-events-none absolute inset-4 rounded-full"
             />
+
+            {/* Feathered user logo artwork — turns ON from dark silhouette to crisp vivid full color */}
+            <div className="intro-logo-art-wrap relative z-10 mt-7 flex h-[132px] w-[132px] items-center justify-center sm:mt-8 sm:h-[154px] sm:w-[154px]">
+              <img
+                src="/dokan-bhara-512.png"
+                alt={marketName}
+                className="h-full w-full object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.48)]"
+              />
+            </div>
+
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 220 206"
+              fill="none"
+              className="pointer-events-none absolute inset-0 z-20 h-full w-full overflow-visible"
+            >
+              <defs>
+                <linearGradient id="introArchGold" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#F8E29A" />
+                  <stop offset="52%" stopColor="#DFB85C" />
+                  <stop offset="100%" stopColor="#C19337" />
+                </linearGradient>
+                <linearGradient id="introArcSweep" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#DFB85C" />
+                  <stop offset="65%" stopColor="#F5D982" />
+                  <stop offset="100%" stopColor="#FFF5CC" />
+                </linearGradient>
+              </defs>
+
+              {/* Bold outer golden Islamic mihrab drawn clockwise: top curve → right → bottom → left */}
+              <path
+                pathLength="100"
+                d="M110 12 C142 42 196 74 196 128 L196 186 L24 186 L24 128 C24 74 78 42 110 12 Z"
+                stroke="url(#introArchGold)"
+                strokeWidth="4"
+                strokeLinecap="square"
+                strokeLinejoin="miter"
+                className="intro-arch-outer-cw"
+              />
+
+              {/* Fine inner golden Islamic arch drawn closely inside */}
+              <path
+                pathLength="100"
+                d="M110 23 C138 50 186 79 186 128 L186 177 L34 177 L34 128 C34 79 82 50 110 23 Z"
+                stroke="#E8C973"
+                strokeWidth="1.5"
+                strokeLinecap="square"
+                strokeLinejoin="miter"
+                className="intro-arch-inner-cw"
+              />
+
+              {/* Persistent golden sweeping arc curving cleanly inside the arch & staying lit */}
+              <path
+                pathLength="100"
+                d="M60 108 C66 64 114 52 149 74"
+                stroke="url(#introArcSweep)"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                className="intro-comet-arc"
+              />
+
+              {/* Sparkling golden 4-point star centered directly at the sweeping arc tip */}
+              <path
+                d="M149 66.5 L151 72 L156.5 74 L151 76 L149 81.5 L147 76 L141.5 74 L147 72 Z"
+                fill="#FFF1B8"
+                className="intro-star-top"
+              />
+              {/* Subtle accent stars matching reference emblem balance */}
+              <path
+                d="M110 33 L111.5 37.5 L116 39 L111.5 40.5 L110 45 L108.5 40.5 L104 39 L108.5 37.5 Z"
+                fill="#F5D982"
+                className="intro-star-left"
+              />
+              <path
+                d="M68 60.5 L69.1 63.7 L72.3 64.8 L69.1 65.9 L68 69.1 L66.9 65.9 L63.7 64.8 L66.9 63.7 Z"
+                fill="#F5D982"
+                className="intro-star-right"
+              />
+            </svg>
           </div>
 
-          {/* Single continuous clockwise golden mihrab path: top curve → right → bottom → left */}
-          <svg
+          {/* Big brand name & small Shop Rent directly beneath the golden arch */}
+          <p className="intro-emblem-title font-display mt-2.5 text-[26px] font-bold leading-tight tracking-wide text-[#F7F3E8] sm:mt-3 sm:text-[31px]">
+            {marketName}
+          </p>
+
+          <div
             aria-hidden="true"
-            viewBox="0 0 220 206"
-            fill="none"
-            className="pointer-events-none absolute inset-0 z-20 h-full w-full overflow-visible"
-          >
-            <defs>
-              <linearGradient id="introArchGold" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#F8E29A" />
-                <stop offset="50%" stopColor="#DFB85C" />
-                <stop offset="100%" stopColor="#B8892D" />
-              </linearGradient>
-              <linearGradient id="introCometGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#E5C166" stopOpacity="0" />
-                <stop offset="55%" stopColor="#F5D982" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#FFF7D6" stopOpacity="1" />
-              </linearGradient>
-            </defs>
+            className="intro-emblem-divider my-1.5 h-px w-36 bg-gradient-to-r from-transparent via-[#E5C166]/85 to-transparent sm:my-2 sm:w-44"
+          />
 
-            {/* Outer bold golden Islamic mihrab drawn clockwise */}
-            <path
-              pathLength="100"
-              d="M64 46 C84 26 98 16 110 10 C138 36 192 66 192 122 L192 188 L28 188 L28 122 C28 92 43 66 64 46 Z"
-              stroke="url(#introArchGold)"
-              strokeWidth="3.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="intro-arch-outer-cw"
-            />
-
-            {/* Fine inner golden mihrab tracing clockwise right inside */}
-            <path
-              pathLength="100"
-              d="M68 51 C86 33 99 25 110 21 C134 44 183 72 183 123 L183 179 L37 179 L37 123 C37 95 50 70 68 51 Z"
-              stroke="#E8C973"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="intro-arch-inner-cw"
-            />
-
-            {/* Luminous golden light sweep gliding across the top of the emblem */}
-            <path
-              pathLength="100"
-              d="M52 108 C62 56 130 42 164 78"
-              stroke="url(#introCometGrad)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              className="intro-comet-arc"
-            />
-
-            {/* Subtle twinkling golden 4-point stars */}
-            <path
-              d="M110 29 L111.7 34.3 L117 36 L111.7 37.7 L110 43 L108.3 37.7 L103 36 L108.3 34.3 Z"
-              fill="#FDE8A2"
-              className="intro-star-top"
-            />
-            <path
-              d="M66 56 L67.1 59.4 L70.5 60.5 L67.1 61.6 L66 65 L64.9 61.6 L61.5 60.5 L64.9 59.4 Z"
-              fill="#F5D982"
-              className="intro-star-left"
-            />
-            <path
-              d="M158 164 L159 166.9 L161.9 167.9 L159 168.9 L158 171.8 L157 168.9 L154.1 167.9 L157 166.9 Z"
-              fill="#F5D982"
-              className="intro-star-right"
-            />
-          </svg>
+          <p className="intro-emblem-sub text-[11.5px] font-semibold tracking-[0.28em] text-[#DFB85C] sm:text-[12.5px]">
+            Shop Rent
+          </p>
         </div>
 
-        {/* Brand name large + Shop Rent small */}
-        <p className="intro-emblem-title font-display mt-3 text-[29px] font-bold leading-tight tracking-wide text-[#F7F3E8] sm:mt-4 sm:text-[34px]">
-          {marketName}
-        </p>
-
-        <div
-          aria-hidden="true"
-          className="intro-emblem-divider my-1.5 h-px w-36 bg-gradient-to-r from-transparent via-[#E5C166]/85 to-transparent sm:my-2 sm:w-44"
-        />
-
-        <p className="intro-emblem-sub text-[12px] font-semibold tracking-[0.28em] text-[#DFB85C] sm:text-[13px]">
-          Shop Rent
-        </p>
-
         {/* Golden Salam */}
-        <h1 className="intro-stagger-1 font-display mt-5 text-[23px] font-bold leading-snug text-[#E5C166] drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] sm:mt-6 sm:text-[27px]">
+        <h1 className="intro-stagger-1 font-display mt-4 text-[22px] font-bold leading-snug text-[#E5C166] drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] sm:mt-5 sm:text-[26px]">
           আসসালামু আলাইকুম
         </h1>
 
-        {/* Welcome line */}
-        <p className="intro-stagger-2 mt-1.5 text-[16px] font-bold leading-snug text-white sm:text-[18.5px]">
+        {/* Welcome message */}
+        <p className="intro-stagger-2 mt-1.5 text-[15.5px] font-bold leading-snug text-white sm:text-[18.5px]">
           {marketName}{' '}
           <span className="text-[#E5C166]">Shop Rent</span>-এ আপনাকে স্বাগতম
         </p>
@@ -171,7 +173,7 @@ export function IntroSplash({ ready, marketName = 'ডাক্তার বা�
         <button
           type="button"
           onClick={handleEnterNow}
-          className="intro-enter-pulse group mt-6 w-full max-w-[290px] rounded-full border border-[#E5C166]/75 bg-gradient-to-b from-[#E5C166] via-[#D9AF4E] to-[#C89B3B] p-[3px] transition-transform duration-200 hover:scale-[1.015] active:scale-[0.985] sm:mt-7 sm:max-w-[306px]"
+          className="intro-enter-pulse group mt-4 w-full max-w-[290px] rounded-full border border-[#E5C166]/75 bg-gradient-to-b from-[#E5C166] via-[#D9AF4E] to-[#C89B3B] p-[3px] transition-transform duration-200 hover:scale-[1.015] active:scale-[0.985] sm:mt-6 sm:max-w-[306px]"
         >
           <span className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-[#03271f]/55 bg-transparent px-6 py-2 text-[15.5px] font-bold text-[#03221a] sm:min-h-[52px] sm:py-2.5 sm:text-[16.5px]">
             <span>অ্যাপে প্রবেশ করুন</span>
@@ -182,7 +184,7 @@ export function IntroSplash({ ready, marketName = 'ডাক্তার বা�
         {/* Golden Progress Bar filling left → right */}
         <div
           aria-hidden="true"
-          className="intro-stagger-4 mt-4 h-[4px] w-full max-w-[280px] overflow-hidden rounded-full bg-white/15 sm:mt-5 sm:max-w-[296px]"
+          className="intro-stagger-4 mt-3.5 h-[4px] w-full max-w-[280px] overflow-hidden rounded-full bg-white/15 sm:mt-4 sm:max-w-[296px]"
         >
           <div
             className="intro-progress-fill h-full w-full rounded-full bg-gradient-to-r from-[#C89B3B] via-[#F2D584] to-[#E5C166]"
