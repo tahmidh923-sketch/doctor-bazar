@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AuthScreen } from './components/AuthScreen';
+import { IntroSplash } from './components/IntroSplash';
 import { TenantDashboard } from './components/TenantDashboard';
 import type {
   AdminDashboardPayload,
@@ -562,84 +563,94 @@ export default function App() {
     }
   }, [token, loadAuthStatus]);
 
+  const splash = (
+    <IntroSplash ready={!loading} marketName={authStatus?.marketName || 'ডাক্তার বাজার'} />
+  );
+
   if (loading) {
     return (
-      <div
-        role="status"
-        aria-label="অপেক্ষা করুন"
-        className="flex min-h-screen items-center justify-center bg-[#FBF6EE]"
-      >
-        <span className="inline-flex items-center gap-2.5" aria-hidden="true">
-          <span className="loading-dot loading-dot-1" />
-          <span className="loading-dot loading-dot-2" />
-          <span className="loading-dot loading-dot-3" />
-        </span>
-      </div>
+      <>
+        {splash}
+        <div
+          role="status"
+          aria-label="অপেক্ষা করুন"
+          className="flex min-h-screen flex-col items-center justify-center gap-5 bg-gradient-to-b from-[#006555] via-[#005748] to-[#004739]"
+        />
+      </>
     );
   }
 
   if (!user) {
     return (
-      <AuthScreen
-        setupRequired={Boolean(authStatus?.setupRequired)}
-        marketName={authStatus?.marketName || 'ডাক্তার বাজার'}
-        address={authStatus?.address || 'মৃধারহাট, মুলাদী, বরিশাল'}
-        applicationAgreement={authStatus?.applicationAgreement}
-        onAuthenticated={handleAuthenticated}
-      />
+      <>
+        {splash}
+        <AuthScreen
+          setupRequired={Boolean(authStatus?.setupRequired)}
+          marketName={authStatus?.marketName || 'ডাক্তার বাজার'}
+          address={authStatus?.address || 'মৃধারহাট, মুলাদী, বরিশাল'}
+          applicationAgreement={authStatus?.applicationAgreement}
+          onAuthenticated={handleAuthenticated}
+        />
+      </>
     );
   }
 
   if (error && !adminData && !tenantData) {
     return (
-      <div className="ledger-paper flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-        <p className="text-sm text-[#B4232A]">{error}</p>
-        <button
-          type="button"
-          onClick={() => void handleRefresh()}
-          className="rounded-xl bg-[#7D1D23] px-4 py-2 text-sm font-medium text-white hover:bg-[#64151B]"
-        >
-          আবার চেষ্টা করুন
-        </button>
-      </div>
+      <>
+        {splash}
+        <div className="ledger-paper flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
+          <p className="text-sm text-[#B4232A]">{error}</p>
+          <button
+            type="button"
+            onClick={() => void handleRefresh()}
+            className="rounded-xl bg-[#7D1D23] px-4 py-2 text-sm font-medium text-white hover:bg-[#64151B]"
+          >
+            আবার চেষ্টা করুন
+          </button>
+        </div>
+      </>
     );
   }
 
   if (user.role === 'admin' && adminData) {
     return (
-      <AdminDashboard
-        token={token ?? ''}
-        user={user}
-        data={adminData}
-        onRefresh={handleRefresh}
-        onLogout={() => void handleLogout()}
-      />
+      <>
+        {splash}
+        <AdminDashboard
+          token={token ?? ''}
+          user={user}
+          data={adminData}
+          onRefresh={handleRefresh}
+          onLogout={() => void handleLogout()}
+        />
+      </>
     );
   }
 
   if (user.role === 'tenant' && tenantData) {
     return (
-      <TenantDashboard
-        token={token ?? ''}
-        user={user}
-        data={tenantData}
-        onRefresh={handleRefresh}
-        onLogout={() => void handleLogout()}
-      />
+      <>
+        {splash}
+        <TenantDashboard
+          token={token ?? ''}
+          user={user}
+          data={tenantData}
+          onRefresh={handleRefresh}
+          onLogout={() => void handleLogout()}
+        />
+      </>
     );
   }
 
   return (
-    <div
-      role="status"
-      aria-label="অপেক্ষা করুন"
-      className="flex min-h-screen items-center justify-center bg-[#FBF6EE]"
-    >
-      <span className="inline-flex items-center gap-2.5" aria-hidden="true">
-        <span className="loading-dot loading-dot-1" />
-        <span className="loading-dot loading-dot-2" />
-        <span className="loading-dot loading-dot-3" />
-      </span>
-    </div>
+    <>
+      {splash}
+      <div
+        role="status"
+        aria-label="অপেক্ষা করুন"
+        className="flex min-h-screen flex-col items-center justify-center gap-5 bg-gradient-to-b from-[#006555] via-[#005748] to-[#004739]"
+      />
+    </>
   );
 }

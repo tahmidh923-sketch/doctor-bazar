@@ -35,7 +35,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
     primary: '#7D1D23',
     surface: '#FBF6EE',
     header: '#891E24',
-    themeColor: '#7D1D23',
+    themeColor: '#005748',
   },
   {
     id: 'dark',

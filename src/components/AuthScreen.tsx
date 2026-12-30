@@ -200,6 +200,7 @@ export function AuthScreen({
   const [autoPausedUntil, setAutoPausedUntil] = useState(0);
   const [mobileInStory, setMobileInStory] = useState(false);
   const heroFoldRef = useRef<HTMLElement | null>(null);
+  const mobilePhoneStageRef = useRef<HTMLDivElement | null>(null);
   const programmaticScrollUntilRef = useRef(0);
   const scrollAnimRafRef = useRef<number | null>(null);
   const autoInstallHandledRef = React.useRef(false);
@@ -266,12 +267,10 @@ export function AuthScreen({
     };
   }, []);
 
-  // Desktop & mobile scroll-synced chapter observer (switches sticky 3D phone screen + active tab live!)
+  // Desktop scroll-synced chapter observer (switches sticky 3D phone screen + active tab live!)
   React.useEffect(() => {
     if (mode !== 'home' || typeof IntersectionObserver === 'undefined') return;
-    const nodes = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-story-tab], [data-mobile-story-tab]'),
-    );
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-story-tab]'));
     if (nodes.length === 0) return;
 
     const desktopObserver = new IntersectionObserver(
@@ -289,55 +288,105 @@ export function AuthScreen({
       { rootMargin: '-32% 0px -42% 0px', threshold: [0.2, 0.5, 0.8] },
     );
 
-    const mobileObserver = new IntersectionObserver(
-      (entries) => {
-        if (window.innerWidth >= 1024) return;
-        if (performance.now() < programmaticScrollUntilRef.current) return;
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length === 0) return;
-        const tabId = visible[0].target.getAttribute('data-mobile-story-tab') as
-          | Exclude<PhoneScreenMode, 'home'>
-          | null;
-        if (tabId) setShowcaseTab(tabId);
-      },
-      { rootMargin: '-46% 0px -18% 0px', threshold: [0.15, 0.4, 0.7] },
-    );
-
-    nodes.forEach((n) => {
-      if (n.hasAttribute('data-story-tab')) desktopObserver.observe(n);
-      if (n.hasAttribute('data-mobile-story-tab')) mobileObserver.observe(n);
-    });
+    nodes.forEach((n) => desktopObserver.observe(n));
     return () => {
       desktopObserver.disconnect();
-      mobileObserver.disconnect();
     };
   }, [mode]);
 
-  // Zero-re-render mobile scroll progress: fades hero text smoothly via direct DOM opacity & reveals 5-tab bar
+  // Exact video scroll engine (zero React re-renders during drag!):
+  // 1) Hero text & all 5 chapter captions physically scroll UP behind the sticky 3D phone (z-10 behind z-20!)
+  // 2) Direct DOM opacity smoothly softens each text as it passes behind the 3D phone bezel
+  // 3) Switches 3D phone screen + active bottom pill cleanly when the next chapter rises below the phone
   React.useEffect(() => {
     if (mode !== 'home' || typeof window === 'undefined') return;
     let rafId: number | null = null;
+    let lastActiveMobileTab: Exclude<PhoneScreenMode, 'home'> | null = null;
 
     const measure = () => {
       rafId = null;
       const heroEl = heroFoldRef.current;
+      const copyEls = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-m-chapter-copy]'),
+      );
+
       if (window.innerWidth >= 1024) {
         if (heroEl) {
           heroEl.style.opacity = '1';
           heroEl.style.pointerEvents = '';
         }
+        copyEls.forEach((el) => {
+          el.style.opacity = '1';
+        });
         setMobileInStory(false);
         return;
       }
+
+      const vh = window.innerHeight;
+      const phoneRect = mobilePhoneStageRef.current?.getBoundingClientRect();
+      const phoneBottom = phoneRect ? phoneRect.bottom : 396;
+      const phoneFadeEnd = Math.max(80, phoneBottom - 185);
       const y = window.scrollY;
-      const fade = Math.min(1, Math.max(0, (y - 40) / 360));
+
+      // Hero text physically slides UP behind the sticky 3D phone, softly fading as letters peek out on both sides
       if (heroEl) {
-        heroEl.style.opacity = String(Math.max(0, 1 - fade * 1.08));
-        heroEl.style.pointerEvents = fade > 0.68 ? 'none' : '';
+        const heroInner = heroEl.firstElementChild as HTMLElement | null;
+        if (heroInner) {
+          const hr = heroInner.getBoundingClientRect();
+          const heroOpacity = Math.max(
+            0,
+            Math.min(1, (hr.top - (phoneBottom - 210)) / 240),
+          );
+          heroInner.style.opacity = heroOpacity.toFixed(3);
+          heroEl.style.pointerEvents = heroOpacity < 0.25 ? 'none' : '';
+        }
       }
-      setMobileInStory(y > 260);
+
+      // Show bottom 5-tab bar & switch phone front-facing once the Hero clears beneath the phone
+      const inStory = y > Math.max(210, vh * 0.36);
+      setMobileInStory(inStory);
+
+      // Fade each chapter copy smoothly as it passes UP behind the sticky 3D phone!
+      let bestTab: Exclude<PhoneScreenMode, 'home'> | null = null;
+      let bestDist = Infinity;
+      const focalY = phoneBottom + Math.min(92, Math.max(58, (vh - phoneBottom - 76) * 0.48));
+
+      copyEls.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        // Smooth fade: full 1.0 when below the phone, gently fading 1 -> 0 as it slides behind the phone
+        const fadeStart = phoneBottom + 16;
+        const opacity = Math.max(
+          0,
+          Math.min(1, (r.top - phoneFadeEnd) / Math.max(120, fadeStart - phoneFadeEnd)),
+        );
+        el.style.opacity = opacity.toFixed(3);
+
+        const mid = r.top + r.height * 0.5;
+        // Favor the chapter sitting cleanly in the reading band beneath the phone
+        if (r.bottom > phoneBottom - 40 && r.top < vh - 20) {
+          const dist = Math.abs(mid - focalY);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestTab = el.getAttribute('data-m-chapter-copy') as Exclude<
+              PhoneScreenMode,
+              'home'
+            >;
+          }
+        }
+      });
+
+      if (
+        inStory &&
+        bestTab &&
+        bestTab !== lastActiveMobileTab &&
+        performance.now() >= programmaticScrollUntilRef.current
+      ) {
+        lastActiveMobileTab = bestTab;
+        setShowcaseTab(bestTab);
+      }
+      if (!inStory) {
+        lastActiveMobileTab = null;
+      }
     };
 
     const onScroll = () => {
@@ -1020,75 +1069,61 @@ export function AuthScreen({
                   with sticky bottom 5-tab bar → releases cleanly into Cream Cards!
                  ===================================================================== */}
               <div className="relative lg:hidden">
-                {/* STICKY STAGE: Radar + Glowing Bangladesh Map + 3D Phone + Chapter Caption + "প্রিভিউ দেখুন" Pill */}
-                <div className="pointer-events-none sticky top-16 z-20 flex h-[calc(100svh-4rem)] w-full flex-col items-center justify-start gap-4 pb-20 pt-2 sm:gap-6 sm:pt-4">
-                  <div className="relative flex w-full max-w-[430px] justify-center">
-                    <div
-                      aria-hidden="true"
-                      className="hero-radar-mask pointer-events-none absolute -top-2 left-1/2 h-[390px] w-[420px] -translate-x-1/2 sm:h-[530px] sm:w-[540px]"
-                    >
-                      {liveMapRadarLayers(true)}
-                    </div>
-
-                    <div className="pointer-events-auto relative z-10 flex w-full max-w-[360px] items-center justify-center sm:max-w-[390px]">
-                      <InteractivePhone3D
-                        marketTitle={marketTitle}
-                        salam={greeting.salam}
-                        timeLabel={greeting.timeLabel}
-                        dateLabel={greeting.dateLabel}
-                        isEn={isEn}
-                        screenMode={mobilePhoneMode}
-                        liveWaqts={livePrayerSummary.phoneWaqts}
-                        faceFront={mobileInStory}
-                        onInteract={() => pauseAutoCycle(15000)}
-                      />
-
-                      {/* Floating White "প্রিভিউ দেখুন" Pill pinned on the right edge without covering receipt numbers */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          pauseAutoCycle(20000);
-                          setPreviewTab(mobileInStory ? activeItem.previewTarget : 'admin');
-                          setPreviewOpen(true);
-                        }}
-                        className="hero-preview-float pointer-events-auto absolute right-1 top-[42%] z-30 inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-[#064857] whitespace-nowrap transition-transform hover:scale-[1.03] active:scale-[0.98] sm:-right-2 sm:min-h-[44px] sm:gap-2 sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-sm"
-                      >
-                        <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                        <span>{isEn ? 'View Preview' : 'প্রিভিউ দেখুন'}</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* ACTIVE CHAPTER CAPTION — ALWAYS sits cleanly right beneath the 3D phone & above the 5-tab bar! */}
-                  <div
-                    className={`relative z-20 flex w-full max-w-[360px] flex-col items-center px-5 text-center transition-all duration-300 ${
-                      mobileInStory
-                        ? 'translate-y-0 opacity-100'
-                        : 'pointer-events-none translate-y-3 opacity-0'
-                    }`}
-                  >
-                    <div key={activeItem.id} className="hero-card-swap">
-                      <h2
-                        className="font-display text-[25px] font-bold leading-[1.2] tracking-tight text-white sm:text-[32px]"
-                        style={{ textWrap: 'balance' }}
-                      >
-                        {isEn ? activeItem.titleEn : activeItem.title}
-                      </h2>
-                      <p className="mt-1.5 text-[14px] font-medium leading-relaxed text-white/92 sm:mt-2 sm:text-[16.5px]">
-                        {isEn ? activeItem.subEn : activeItem.sub}
-                      </p>
-                    </div>
+                {/* LAYER 1 (z-0): STICKY MAP + RADAR RINGS — stays behind ALL scrolling text & phone! */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none sticky top-16 z-0 flex h-[calc(100svh-4rem)] w-full justify-center overflow-x-clip"
+                >
+                  <div className="relative h-full w-full max-w-[460px]">
+                    {liveMapRadarLayers(true)}
                   </div>
                 </div>
 
-                {/* SCROLLING CONTENT OVERLAY: Starts right over Hero first fold, then 5 Story Chapters */}
+                {/* LAYER 3 (z-20): STICKY OPAQUE 3D PHONE + FLOATING "প্রিভিউ দেখুন" PILL — texts literally slide BEHIND this phone! */}
+                <div className="pointer-events-none sticky top-16 z-20 -mt-[calc(100svh-4rem)] flex h-[calc(100svh-4rem)] w-full flex-col items-center justify-start pt-3 sm:pt-5">
+                  <div
+                    ref={mobilePhoneStageRef}
+                    className="pointer-events-auto relative flex w-full max-w-[360px] items-center justify-center sm:max-w-[390px]"
+                  >
+                    <InteractivePhone3D
+                      marketTitle={marketTitle}
+                      salam={greeting.salam}
+                      timeLabel={greeting.timeLabel}
+                      dateLabel={greeting.dateLabel}
+                      isEn={isEn}
+                      screenMode={mobilePhoneMode}
+                      liveWaqts={livePrayerSummary.phoneWaqts}
+                      faceFront={mobileInStory}
+                      onInteract={() => pauseAutoCycle(15000)}
+                    />
+
+                    {/* Floating White "প্রিভিউ দেখুন" Pill pinned cleanly on the right edge without covering receipt numbers */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        pauseAutoCycle(20000);
+                        setPreviewTab(mobileInStory ? activeItem.previewTarget : 'admin');
+                        setPreviewOpen(true);
+                      }}
+                      className="hero-preview-float pointer-events-auto absolute right-1 top-[42%] z-30 inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-[#064857] whitespace-nowrap transition-transform hover:scale-[1.03] active:scale-[0.98] sm:-right-2 sm:min-h-[44px] sm:gap-2 sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-sm"
+                    >
+                      <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                      <span>{isEn ? 'View Preview' : 'প্রিভিউ দেখুন'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* LAYER 2 (z-10): REAL SCROLLING HERO + 5 CHAPTERS — physically pass IN FRONT of radar (z-0) and BEHIND 3D phone (z-20)! */}
                 <div className="relative z-10 -mt-[calc(100svh-4rem)]">
-                  {/* HERO FIRST FOLD (matches 00:00–00:04 of the reference video cleanly) */}
+                  {/* HERO FIRST FOLD (glides up & peeks behind both sides of the sticky 3D phone!) */}
                   <section
                     ref={heroFoldRef}
-                    className="relative z-30 flex min-h-[calc(100svh-4rem)] flex-col items-center justify-end px-4 pb-6 pt-[330px] text-center sm:px-6 sm:pb-10 sm:pt-[470px]"
+                    className="relative flex min-h-[calc(100svh-4rem)] flex-col items-center justify-end px-4 pb-6 pt-[336px] text-center sm:px-6 sm:pb-10 sm:pt-[480px]"
                   >
-                    <div className="flex w-full max-w-[420px] flex-col items-center">
+                    <div
+                      className="flex w-full max-w-[420px] flex-col items-center"
+                      style={{ willChange: 'opacity' }}
+                    >
                       <div className="hero-underphone-stage flex flex-col items-center">
                         <h1
                           className="hero-live-headline font-display text-[26px] font-bold leading-[1.2] tracking-tight sm:text-[36px]"
@@ -1161,85 +1196,108 @@ export function AuthScreen({
                     </div>
                   </section>
 
-                  {/* 5 SCROLL-SYNC SENTINELS (gentle 72svh height so scrolling through ভাড়া → রসিদ → দোকান → আযান → হিসাব is calm & unhurried!) */}
-                  <div className="relative z-10 pb-8">
+                  {/* Calm breathing gap between Hero clearing behind phone & Chapter 1 rising up */}
+                  <div aria-hidden="true" className="h-[10svh]" />
+
+                  {/* 5 REAL SCROLLING CHAPTERS — each title rises below the phone, then slowly slides UP behind the 3D phone! */}
+                  <div className="relative pb-6">
                     {SHOWCASE_ITEMS.map((item) => (
                       <section
                         key={item.id}
                         id={`m-chapter-${item.id}`}
-                        data-mobile-story-tab={item.id}
-                        aria-hidden="true"
-                        className="min-h-[72svh] scroll-mt-16 sm:min-h-[74svh]"
-                      />
+                        className="flex min-h-[78svh] flex-col items-center justify-end px-5 pb-[96px] text-center sm:min-h-[82svh] sm:pb-[118px]"
+                      >
+                        <div
+                          data-m-chapter-copy={item.id}
+                          className="flex w-full max-w-[360px] flex-col items-center"
+                          style={{ willChange: 'opacity' }}
+                        >
+                          <h2
+                            className="font-display text-[25px] font-bold leading-[1.2] tracking-tight text-white sm:text-[32px]"
+                            style={{ textWrap: 'balance' }}
+                          >
+                            {isEn ? item.titleEn : item.title}
+                          </h2>
+                          <p className="mt-1.5 text-[14px] font-medium leading-relaxed text-white/92 sm:mt-2 sm:text-[16.5px]">
+                            {isEn ? item.subEn : item.sub}
+                          </p>
+                        </div>
+                      </section>
                     ))}
                   </div>
+                </div>
 
-                  {/* STICKY BOTTOM 5-TAB PILL BAR (silky zero-lag GPU surface!) */}
+                {/* LAYER 4 (z-30): STICKY BOTTOM 5-TAB PILL BAR (matches 00:07–00:34 of the reference video!) */}
+                <div
+                  className={`sticky bottom-4 z-30 mx-auto w-full max-w-[400px] px-4 pb-2 transition-all duration-500 ${
+                    mobileInStory
+                      ? 'translate-y-0 opacity-100'
+                      : 'pointer-events-none translate-y-3 opacity-0'
+                  }`}
+                >
                   <div
-                    className={`sticky bottom-4 z-40 mx-auto w-full max-w-[400px] px-4 pb-2 transition-all duration-500 ${
-                      mobileInStory
-                        ? 'translate-y-0 opacity-100'
-                        : 'pointer-events-none translate-y-3 opacity-0'
-                    }`}
+                    role="tablist"
+                    aria-label={isEn ? 'App features' : 'অ্যাপের সুবিধাসমূহ'}
+                    className="flex w-full items-center justify-between gap-1.5"
                   >
-                    <div
-                      role="tablist"
-                      aria-label={isEn ? 'App features' : 'অ্যাপের সুবিধাসমূহ'}
-                      className="flex w-full items-center justify-between gap-1.5"
-                    >
-                      {SHOWCASE_ITEMS.map((tab) => {
-                        const selected = tab.id === activeItem.id;
-                        return (
-                          <button
-                            key={tab.id}
-                            role="tab"
-                            type="button"
-                            aria-selected={selected}
-                            onClick={() => {
-                              setShowcaseTab(tab.id);
-                              pauseAutoCycle(15000);
-                              const el = document.getElementById(`m-chapter-${tab.id}`);
-                              if (!el || typeof window === 'undefined') return;
-                              if (scrollAnimRafRef.current !== null) {
-                                window.cancelAnimationFrame(scrollAnimRafRef.current);
+                    {SHOWCASE_ITEMS.map((tab) => {
+                      const selected = tab.id === activeItem.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          role="tab"
+                          type="button"
+                          aria-selected={selected}
+                          onClick={() => {
+                            setShowcaseTab(tab.id);
+                            pauseAutoCycle(15000);
+                            const section = document.getElementById(`m-chapter-${tab.id}`);
+                            const copy = section?.querySelector<HTMLElement>(
+                              '[data-m-chapter-copy]',
+                            );
+                            if (!copy || typeof window === 'undefined') return;
+                            if (scrollAnimRafRef.current !== null) {
+                              window.cancelAnimationFrame(scrollAnimRafRef.current);
+                            }
+                            const r = copy.getBoundingClientRect();
+                            // Land the chapter headline + subtitle cleanly right below the 3D phone & above the 5-tab bar
+                            const phoneRect = mobilePhoneStageRef.current?.getBoundingClientRect();
+                            const phoneBottom = phoneRect ? phoneRect.bottom : 396;
+                            const bandBottom = window.innerHeight - 92;
+                            const desiredTop =
+                              phoneBottom + Math.max(16, (bandBottom - phoneBottom - r.height) * 0.45);
+                            const targetY = Math.max(0, window.scrollY + r.top - desiredTop);
+                            const startY = window.scrollY;
+                            const delta = targetY - startY;
+                            const duration = 900;
+                            programmaticScrollUntilRef.current = performance.now() + duration + 180;
+                            if (Math.abs(delta) < 4) return;
+                            const startTime = performance.now();
+                            const step = (now: number) => {
+                              const p = Math.min(1, (now - startTime) / duration);
+                              const ease =
+                                p < 0.5
+                                  ? 4 * p * p * p
+                                  : 1 - Math.pow(-2 * p + 2, 3) / 2;
+                              window.scrollTo(0, startY + delta * ease);
+                              if (p < 1) {
+                                scrollAnimRafRef.current = window.requestAnimationFrame(step);
+                              } else {
+                                scrollAnimRafRef.current = null;
                               }
-                              const rect = el.getBoundingClientRect();
-                              const targetY = Math.max(
-                                0,
-                                window.scrollY + rect.bottom - window.innerHeight,
-                              );
-                              const startY = window.scrollY;
-                              const delta = targetY - startY;
-                              const duration = 850;
-                              programmaticScrollUntilRef.current = performance.now() + duration + 160;
-                              if (Math.abs(delta) < 6) return;
-                              const startTime = performance.now();
-                              const step = (now: number) => {
-                                const p = Math.min(1, (now - startTime) / duration);
-                                const ease =
-                                  p < 0.5
-                                    ? 4 * p * p * p
-                                    : 1 - Math.pow(-2 * p + 2, 3) / 2;
-                                window.scrollTo(0, startY + delta * ease);
-                                if (p < 1) {
-                                  scrollAnimRafRef.current = window.requestAnimationFrame(step);
-                                } else {
-                                  scrollAnimRafRef.current = null;
-                                }
-                              };
-                              scrollAnimRafRef.current = window.requestAnimationFrame(step);
-                            }}
-                            className={`flex min-h-[42px] flex-1 items-center justify-center rounded-xl px-2 py-2 text-[13px] font-bold whitespace-nowrap shadow-[0_8px_20px_-8px_rgba(2,24,32,0.55)] transition-colors duration-300 ${
-                              selected
-                                ? 'hero-story-tab-active bg-white text-[#064857]'
-                                : 'bg-[#042A36]/86 text-white/95 hover:bg-[#042A36]'
-                            }`}
-                          >
-                            {isEn ? tab.labelEn : tab.label}
-                          </button>
-                        );
-                      })}
-                    </div>
+                            };
+                            scrollAnimRafRef.current = window.requestAnimationFrame(step);
+                          }}
+                          className={`flex min-h-[42px] flex-1 items-center justify-center rounded-xl px-2 py-2 text-[13px] font-bold whitespace-nowrap shadow-[0_8px_20px_-8px_rgba(2,24,32,0.55)] transition-colors duration-300 ${
+                            selected
+                              ? 'hero-story-tab-active bg-white text-[#064857]'
+                              : 'bg-[#042A36]/86 text-white/95 hover:bg-[#042A36]'
+                          }`}
+                        >
+                          {isEn ? tab.labelEn : tab.label}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
