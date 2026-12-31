@@ -1081,64 +1081,67 @@ html[data-theme="amber"] .market-brand-glow-surface {
   }
 }
 
-/* Google-inspired 26 -> 27 New Year Wordmark (2nd page: ডাক্তার বাজার) */
+/* Google-inspired 26 -> 27 New Year Wordmark (2nd page: ডাক্তার বাজার — ALWAYS LIVE & SCATTERED / এলোমেলো) */
 .ny-doodle-letter {
   display: inline-block;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.34));
-  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
-  transform: translateY(0) rotate(0deg);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.36));
+  transform: translate(var(--ny-x, 0px), var(--ny-y, 0px)) rotate(var(--ny-rot, 0deg));
+  transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
 }
 
-.ny-doodle-letter-party {
-  animation: ny-letter-dance 1.15s cubic-bezier(0.34, 1.56, 0.64, 1) var(--ny-delay, 0s) infinite alternate;
+.ny-doodle-letter-live {
+  animation: ny-letter-float-scatter var(--ny-dur, 2.4s) ease-in-out var(--ny-delay, 0s) infinite alternate;
 }
 
-@keyframes ny-letter-dance {
+@keyframes ny-letter-float-scatter {
   0% {
-    transform: translateY(0) rotate(0deg) scale(1);
+    transform:
+      translate(var(--ny-x, 0px), var(--ny-y, 0px))
+      rotate(var(--ny-rot, 0deg))
+      scale(1);
   }
-  45% {
-    transform: translateY(var(--ny-jump, -6px)) rotate(var(--ny-tilt, -10deg)) scale(1.06);
+  50% {
+    transform:
+      translate(var(--ny-x, 0px), calc(var(--ny-y, 0px) + var(--ny-bob-y, -4px)))
+      rotate(calc(var(--ny-rot, 0deg) + var(--ny-bob-rot, -5deg)))
+      scale(1.06);
   }
   100% {
-    transform: translateY(calc(var(--ny-jump, -6px) * -0.45)) rotate(calc(var(--ny-tilt, -10deg) * -0.75)) scale(1.02);
+    transform:
+      translate(var(--ny-x, 0px), calc(var(--ny-y, 0px) - var(--ny-bob-y, -4px) * 0.65))
+      rotate(calc(var(--ny-rot, 0deg) - var(--ny-bob-rot, -5deg) * 0.65))
+      scale(1.02);
   }
 }
 
 .ny-balloon-slot {
   transition:
-    width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
-    margin 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 0.45s ease,
-    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    width 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+    margin 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.4s ease,
+    transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
   transform-origin: center center;
 }
 
-.ny-balloon-slot-closed {
-  width: 0.28em;
-  margin-inline: 0;
-  opacity: 0;
-  transform: scale(0.15) translateY(8px);
-}
-
 .ny-balloon-slot-open {
-  width: 1.78em;
-  margin-inline: 0.16em;
+  width: 1.82em;
+  margin-inline: 0.14em;
   opacity: 1;
   transform: scale(1) translateY(0);
 }
 
 .ny-balloon-pop-26 {
-  animation: ny-balloon-bounce-in 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: ny-balloon-bounce-in 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .ny-balloon-pop-27 {
-  animation: ny-balloon-cheer 1.3s ease-in-out infinite;
+  animation: ny-balloon-cheer 1.8s ease-in-out infinite;
 }
 
 @keyframes ny-balloon-bounce-in {
   0% {
-    transform: scale(0.35) rotate(-14deg);
+    transform: scale(0.45) rotate(-14deg);
   }
   65% {
     transform: scale(1.12) rotate(5deg);
@@ -1151,15 +1154,15 @@ html[data-theme="amber"] .market-brand-glow-surface {
 @keyframes ny-balloon-cheer {
   0%,
   100% {
-    transform: translateY(0) scale(1) rotate(-2deg);
+    transform: translateY(-1px) scale(1.01) rotate(-3deg);
   }
   50% {
-    transform: translateY(-4px) scale(1.06) rotate(3deg);
+    transform: translateY(-6px) scale(1.07) rotate(3deg);
   }
 }
 
 .ny-digit-flip-in {
-  animation: ny-digit-pop-7 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: ny-digit-pop-7 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 @keyframes ny-digit-pop-7 {
@@ -1169,11 +1172,11 @@ html[data-theme="amber"] .market-brand-glow-surface {
   }
   60% {
     opacity: 1;
-    transform: scale(1.18) rotate(14deg);
+    transform: scale(1.2) rotate(16deg);
   }
   100% {
     opacity: 1;
-    transform: scale(1) rotate(8deg);
+    transform: scale(1) rotate(11deg);
   }
 }
 
@@ -1182,8 +1185,8 @@ html[data-theme="amber"] .market-brand-glow-surface {
   left: 0;
   top: 0;
   opacity: 0;
-  animation: ny-confetti-burst 2.1s cubic-bezier(0.16, 0.84, 0.35, 1) var(--cf-delay, 0s) infinite;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  animation: ny-confetti-burst 2.15s cubic-bezier(0.16, 0.84, 0.35, 1) var(--cf-delay, 0s) infinite;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
 }
 
 @keyframes ny-confetti-burst {
@@ -1194,8 +1197,8 @@ html[data-theme="amber"] .market-brand-glow-surface {
   12% {
     opacity: 1;
   }
-  70% {
-    opacity: 0.95;
+  72% {
+    opacity: 0.96;
     transform: translate(calc(-50% + var(--cf-x)), calc(-50% + var(--cf-y))) scale(1) rotate(var(--cf-rot));
   }
   100% {
@@ -1206,7 +1209,7 @@ html[data-theme="amber"] .market-brand-glow-surface {
 
 @media (prefers-reduced-motion: reduce) {
   .profile-name-glow,
-  .ny-doodle-letter-party,
+  .ny-doodle-letter-live,
   .ny-balloon-pop-26,
   .ny-balloon-pop-27,
   .ny-digit-flip-in,
