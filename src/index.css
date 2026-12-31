@@ -1019,32 +1019,31 @@ html.dark .hero-topbar-brand {
   padding-bottom: 1px;
 }
 
-/* Glossy 3D metallic gold foil lettering for Admin & Shopkeeper (ভাড়াটিয়া) names */
+/* Glossy 3D inflated metallic gold foil lettering for Admin & Shopkeeper (ভাড়াটিয়া) names */
 .profile-name-glow {
+  display: inline-block;
   width: fit-content;
   max-width: 100%;
-  padding-bottom: 2px;
-  background-image: linear-gradient(
-    112deg,
-    #7e4a03 0%,
-    #b87308 16%,
-    #e9aa1f 32%,
-    #fff4b5 48%,
-    #f6c436 60%,
-    #b46f06 76%,
-    #f2c13b 90%,
-    #7c4803 100%
-  );
-  background-size: 220% 100%;
-  background-position: 0% 50%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent !important;
-  -webkit-text-stroke: 0.35px rgba(102, 56, 2, 0.45);
-  filter:
-    drop-shadow(0 1px 0 rgba(92, 50, 2, 0.48))
-    drop-shadow(0 2px 5px rgba(184, 118, 10, 0.28));
-  animation: foil-gold-shimmer 5.5s ease-in-out infinite;
+  font-family: 'Baloo Da 2', 'Anek Bangla', system-ui, sans-serif;
+  letter-spacing: 0.015em;
+  color: #f4b824 !important;
+  -webkit-text-fill-color: #f4b824;
+  background: none !important;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-stroke: 0;
+  filter: url(#goldFoil3DSmall);
+  padding-inline: 0.06em;
+  padding-block: 0.04em;
+  transform: translateZ(0);
+}
+
+.profile-name-foil-lg {
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  filter: url(#goldFoil3D);
+  padding-inline: 0.14em;
+  padding-block: 0.12em;
 }
 
 html[data-theme="emerald"] .market-brand-glow-surface {
@@ -1207,13 +1206,154 @@ html[data-theme="amber"] .market-brand-glow-surface {
   }
 }
 
+/* First-page Topbar Google Doodle looping wordmark animation (ডাক্তার বাজার) */
+:root {
+  --topbar-doodle-yellow: #d98a00;
+}
+
+html.dark {
+  --topbar-doodle-yellow: #ffd026;
+}
+
+.topbar-doodle-root {
+  isolation: isolate;
+}
+
+.topbar-doodle-char {
+  display: inline-block;
+  transform-origin: center center;
+  transition:
+    transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 0.4s ease,
+    margin 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+    padding 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+.topbar-doodle-space {
+  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  width: 0.24em;
+}
+
+.topbar-doodle-space-open {
+  width: 0.42em;
+}
+
+.topbar-doodle-outer {
+  transform: translate(var(--td-dx, 0px), var(--td-dy, 0px)) rotate(var(--td-rot, 0deg));
+}
+
+.topbar-doodle-outer-dance {
+  animation: topbar-doodle-letter-dance var(--td-dur, 1s) ease-in-out var(--td-delay, 0s) infinite
+    alternate;
+}
+
+@keyframes topbar-doodle-letter-dance {
+  0% {
+    transform: translate(var(--td-sx, 0px), var(--td-dy, 0px)) rotate(var(--td-rot, 0deg))
+      scale(1.02);
+  }
+  100% {
+    transform: translate(
+        calc(var(--td-sx, 0px) * 1.18),
+        calc(var(--td-dy, 0px) + var(--td-bob-y, -2.5px))
+      )
+      rotate(calc(var(--td-rot, 0deg) + var(--td-bob-rot, -4deg))) scale(1.08);
+  }
+}
+
+.topbar-doodle-balloon {
+  position: relative;
+  z-index: 20;
+}
+
+.topbar-doodle-balloon-on {
+  font-family: 'Baloo Da 2', 'Anek Bangla', system-ui, sans-serif;
+  font-weight: 800;
+  color: #f4b824 !important;
+  -webkit-text-fill-color: #f4b824;
+  filter: url(#goldFoil3DSmall);
+  padding-inline: 0.08em;
+  margin-inline: 0.08em;
+}
+
+.topbar-doodle-balloon-on.topbar-doodle-balloon-a {
+  transform: translate(0px, -1px) scale(1.24) rotate(-8deg);
+}
+
+.topbar-doodle-balloon-on.topbar-doodle-balloon-b {
+  transform: translate(1px, -1px) scale(1.24) rotate(8deg);
+}
+
+.topbar-doodle-balloon-bob.topbar-doodle-balloon-a {
+  animation: topbar-doodle-float-a 1.05s ease-in-out infinite alternate;
+}
+
+.topbar-doodle-balloon-bob.topbar-doodle-balloon-b {
+  animation: topbar-doodle-float-b 1.12s ease-in-out 0.14s infinite alternate;
+}
+
+@keyframes topbar-doodle-float-a {
+  0% {
+    transform: translate(0px, -0.5px) scale(1.22) rotate(-9deg);
+  }
+  100% {
+    transform: translate(0px, -3.5px) scale(1.3) rotate(-4deg);
+  }
+}
+
+@keyframes topbar-doodle-float-b {
+  0% {
+    transform: translate(1px, -0.5px) scale(1.22) rotate(9deg);
+  }
+  100% {
+    transform: translate(1.5px, -3.5px) scale(1.3) rotate(4deg);
+  }
+}
+
+.topbar-doodle-confetti {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  animation: topbar-doodle-confetti-fall 2.1s cubic-bezier(0.2, 0.72, 0.36, 1) var(--tb-delay, 0s)
+    infinite;
+}
+
+@keyframes topbar-doodle-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+  }
+  14% {
+    opacity: 1;
+  }
+  34% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--tb-x) * 0.65), calc(-50% + var(--tb-peak))) scale(1)
+      rotate(calc(var(--tb-rot) * 0.45));
+  }
+  80% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tb-x) * 1.08), calc(-50% + var(--tb-end))) scale(0.75)
+      rotate(var(--tb-rot));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .profile-name-glow,
   .ny-doodle-letter-live,
   .ny-balloon-pop-26,
   .ny-balloon-pop-27,
   .ny-digit-flip-in,
-  .ny-confetti-piece {
+  .ny-confetti-piece,
+  .topbar-doodle-outer-dance,
+  .topbar-doodle-balloon-bob,
+  .topbar-doodle-confetti {
     animation: none !important;
   }
 }
@@ -1579,26 +1719,17 @@ html[data-theme="amber"] .market-brand-glow-surface {
     filter: drop-shadow(0 0 12px rgba(251, 146, 60, 0.42)) !important;
   }
 
-  /* Radiant 3D metallic gold foil on dark mode matching attached reference */
+  /* True 3D inflated metallic gold foil on dark mode matching attached Google foil logo */
   html.dark .profile-name-glow {
-    background-image: linear-gradient(
-      112deg,
-      #a86407 0%,
-      #ecae21 18%,
-      #fff7c6 38%,
-      #fbd149 52%,
-      #b56e07 70%,
-      #fde580 86%,
-      #a56205 100%
-    ) !important;
-    background-size: 220% 100% !important;
-    -webkit-background-clip: text !important;
-    background-clip: text !important;
-    color: transparent !important;
-    -webkit-text-stroke: 0.35px rgba(105, 60, 2, 0.6) !important;
-    filter:
-      drop-shadow(0 1px 1px rgba(48, 24, 0, 0.85))
-      drop-shadow(0 0 11px rgba(248, 192, 42, 0.44)) !important;
+    color: #f6bd2a !important;
+    -webkit-text-fill-color: #f6bd2a !important;
+    background: none !important;
+    -webkit-text-stroke: 0 !important;
+    filter: url(#goldFoil3DSmall) !important;
+  }
+
+  html.dark .profile-name-foil-lg {
+    filter: url(#goldFoil3D) !important;
   }
 
   html.dark .auth-brand-address {

@@ -39,6 +39,7 @@ import { ThemeToggleButton } from './ThemeToggleButton';
 import { getGreetingParts, useLanguage } from '../context/LanguageContext';
 import { AppLogo } from './AppLogo';
 import { NewYearBrandWordmark } from './NewYearBrandWordmark';
+import { TopbarDoodleWordmark } from './TopbarDoodleWordmark';
 
 const BN_DIGIT_MAP = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 function toBnDigits(input: string): string {
@@ -634,7 +635,7 @@ export function AuthScreen({
               </div>
               <div className="leading-tight">
                 <span className="hero-topbar-brand font-display block text-[20px] font-bold tracking-tight whitespace-nowrap sm:text-[22px]">
-                  {marketTitle}
+                  <TopbarDoodleWordmark label={marketTitle} />
                 </span>
                 <span className="block text-[11px] font-semibold tracking-wide text-[#9E7232] dark:text-[#FDE68A]">
                   Shop Rent

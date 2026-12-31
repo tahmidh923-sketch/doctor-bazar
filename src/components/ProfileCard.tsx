@@ -217,7 +217,7 @@ export function ProfileCard({
           )}
         </div>
 
-        <h2 className="profile-name-glow mx-auto mt-3 max-w-full truncate px-1 text-xl font-bold leading-snug">
+        <h2 className="profile-name-glow profile-name-foil-lg mx-auto mt-3 max-w-full px-2 text-[28px] font-extrabold leading-tight sm:text-[32px]">
           {name}
         </h2>
 

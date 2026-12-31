@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AuthScreen } from './components/AuthScreen';
+import { GoldFoilFilterDefs } from './components/GoldFoilFilterDefs';
 import { IntroSplash } from './components/IntroSplash';
 import { TenantDashboard } from './components/TenantDashboard';
 import type {
@@ -584,7 +585,10 @@ export default function App() {
   }, [token, loadAuthStatus]);
 
   const splash = (
-    <IntroSplash ready={!loading} marketName={authStatus?.marketName || 'ডাক্তার বাজার'} />
+    <>
+      <GoldFoilFilterDefs />
+      <IntroSplash ready={!loading} marketName={authStatus?.marketName || 'ডাক্তার বাজার'} />
+    </>
   );
 
   if (loading) {

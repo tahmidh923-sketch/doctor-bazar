@@ -450,7 +450,7 @@ export function GreetingHeader({
               <span>{salam}, </span>
               <span className="tabular-nums">{dateLabel}</span>
             </p>
-            <h2 className="profile-name-glow mt-0.5 truncate pr-0.5 text-lg font-bold leading-snug sm:text-xl">
+            <h2 className="profile-name-glow profile-name-foil-lg mt-0.5 truncate pr-1 text-[22px] font-extrabold leading-snug sm:text-[26px]">
               {name}
             </h2>
             {subtitle ? (
