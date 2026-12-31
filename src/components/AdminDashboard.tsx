@@ -1633,7 +1633,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
                       >
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-semibold text-[#2B1B1C]">{t.name}</span>
+                            <span className="profile-name-glow font-bold">{t.name}</span>
                             {t.businessName ? (
                               <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-xs font-medium text-[#4E3A32] ring-1 ring-[#CBE0D3]">
                                 <Store className="h-3 w-3" />

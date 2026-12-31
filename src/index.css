@@ -1010,8 +1010,7 @@ html.dark .hero-topbar-brand {
   filter: drop-shadow(0 0 10px rgba(254, 240, 138, 0.38));
 }
 
-.market-brand-glow-surface,
-.profile-name-glow {
+.market-brand-glow-surface {
   background: linear-gradient(95deg, #7d1d23 0%, #b45309 58%, #d97706 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1020,13 +1019,35 @@ html.dark .hero-topbar-brand {
   padding-bottom: 1px;
 }
 
+/* Glossy 3D metallic gold foil lettering for Admin & Shopkeeper (ভাড়াটিয়া) names */
 .profile-name-glow {
   width: fit-content;
   max-width: 100%;
+  padding-bottom: 2px;
+  background-image: linear-gradient(
+    112deg,
+    #7e4a03 0%,
+    #b87308 16%,
+    #e9aa1f 32%,
+    #fff4b5 48%,
+    #f6c436 60%,
+    #b46f06 76%,
+    #f2c13b 90%,
+    #7c4803 100%
+  );
+  background-size: 220% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-stroke: 0.35px rgba(102, 56, 2, 0.45);
+  filter:
+    drop-shadow(0 1px 0 rgba(92, 50, 2, 0.48))
+    drop-shadow(0 2px 5px rgba(184, 118, 10, 0.28));
+  animation: foil-gold-shimmer 5.5s ease-in-out infinite;
 }
 
-html[data-theme="emerald"] .market-brand-glow-surface,
-html[data-theme="emerald"] .profile-name-glow {
+html[data-theme="emerald"] .market-brand-glow-surface {
   background: linear-gradient(95deg, #0d5439 0%, #059669 60%, #10b981 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1034,8 +1055,7 @@ html[data-theme="emerald"] .profile-name-glow {
   filter: drop-shadow(0 0 9px rgba(16, 185, 129, 0.22));
 }
 
-html[data-theme="royal"] .market-brand-glow-surface,
-html[data-theme="royal"] .profile-name-glow {
+html[data-theme="royal"] .market-brand-glow-surface {
   background: linear-gradient(95deg, #163e6e 0%, #2563eb 60%, #0ea5e9 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1043,13 +1063,156 @@ html[data-theme="royal"] .profile-name-glow {
   filter: drop-shadow(0 0 9px rgba(37, 99, 235, 0.22));
 }
 
-html[data-theme="amber"] .market-brand-glow-surface,
-html[data-theme="amber"] .profile-name-glow {
+html[data-theme="amber"] .market-brand-glow-surface {
   background: linear-gradient(95deg, #783f06 0%, #b45309 55%, #f59e0b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 0 9px rgba(217, 119, 6, 0.24));
+}
+
+@keyframes foil-gold-shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Google-inspired 26 -> 27 New Year Wordmark (2nd page: ডাক্তার বাজার) */
+.ny-doodle-letter {
+  display: inline-block;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.34));
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: translateY(0) rotate(0deg);
+}
+
+.ny-doodle-letter-party {
+  animation: ny-letter-dance 1.15s cubic-bezier(0.34, 1.56, 0.64, 1) var(--ny-delay, 0s) infinite alternate;
+}
+
+@keyframes ny-letter-dance {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  45% {
+    transform: translateY(var(--ny-jump, -6px)) rotate(var(--ny-tilt, -10deg)) scale(1.06);
+  }
+  100% {
+    transform: translateY(calc(var(--ny-jump, -6px) * -0.45)) rotate(calc(var(--ny-tilt, -10deg) * -0.75)) scale(1.02);
+  }
+}
+
+.ny-balloon-slot {
+  transition:
+    width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+    margin 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.45s ease,
+    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: center center;
+}
+
+.ny-balloon-slot-closed {
+  width: 0.28em;
+  margin-inline: 0;
+  opacity: 0;
+  transform: scale(0.15) translateY(8px);
+}
+
+.ny-balloon-slot-open {
+  width: 1.78em;
+  margin-inline: 0.16em;
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.ny-balloon-pop-26 {
+  animation: ny-balloon-bounce-in 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.ny-balloon-pop-27 {
+  animation: ny-balloon-cheer 1.3s ease-in-out infinite;
+}
+
+@keyframes ny-balloon-bounce-in {
+  0% {
+    transform: scale(0.35) rotate(-14deg);
+  }
+  65% {
+    transform: scale(1.12) rotate(5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes ny-balloon-cheer {
+  0%,
+  100% {
+    transform: translateY(0) scale(1) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.06) rotate(3deg);
+  }
+}
+
+.ny-digit-flip-in {
+  animation: ny-digit-pop-7 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes ny-digit-pop-7 {
+  0% {
+    opacity: 0;
+    transform: scale(0.25) rotate(-38deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.18) rotate(14deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(8deg);
+  }
+}
+
+.ny-confetti-piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  animation: ny-confetti-burst 2.1s cubic-bezier(0.16, 0.84, 0.35, 1) var(--cf-delay, 0s) infinite;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes ny-confetti-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.95;
+    transform: translate(calc(-50% + var(--cf-x)), calc(-50% + var(--cf-y))) scale(1) rotate(var(--cf-rot));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--cf-x) * 1.15), calc(-50% + var(--cf-y) + 28px)) scale(0.75) rotate(calc(var(--cf-rot) + 120deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-name-glow,
+  .ny-doodle-letter-party,
+  .ny-balloon-pop-26,
+  .ny-balloon-pop-27,
+  .ny-digit-flip-in,
+  .ny-confetti-piece {
+    animation: none !important;
+  }
 }
 
 /* Subtle soft ambient glow for rounded bordered shapes, pills, and cards (screen only) */
@@ -1405,13 +1568,34 @@ html[data-theme="amber"] .profile-name-glow {
   }
 
   html.dark .market-brand-glow,
-  html.dark .market-brand-glow-surface,
-  html.dark .profile-name-glow {
+  html.dark .market-brand-glow-surface {
     background: linear-gradient(95deg, #fde047 0%, #fb923c 52%, #fb7185 100%) !important;
     -webkit-background-clip: text !important;
     background-clip: text !important;
     color: transparent !important;
     filter: drop-shadow(0 0 12px rgba(251, 146, 60, 0.42)) !important;
+  }
+
+  /* Radiant 3D metallic gold foil on dark mode matching attached reference */
+  html.dark .profile-name-glow {
+    background-image: linear-gradient(
+      112deg,
+      #a86407 0%,
+      #ecae21 18%,
+      #fff7c6 38%,
+      #fbd149 52%,
+      #b56e07 70%,
+      #fde580 86%,
+      #a56205 100%
+    ) !important;
+    background-size: 220% 100% !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    color: transparent !important;
+    -webkit-text-stroke: 0.35px rgba(105, 60, 2, 0.6) !important;
+    filter:
+      drop-shadow(0 1px 1px rgba(48, 24, 0, 0.85))
+      drop-shadow(0 0 11px rgba(248, 192, 42, 0.44)) !important;
   }
 
   html.dark .auth-brand-address {

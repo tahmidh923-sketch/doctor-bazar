@@ -38,6 +38,7 @@ import { Modal } from './Modal';
 import { ThemeToggleButton } from './ThemeToggleButton';
 import { getGreetingParts, useLanguage } from '../context/LanguageContext';
 import { AppLogo } from './AppLogo';
+import { NewYearBrandWordmark } from './NewYearBrandWordmark';
 
 const BN_DIGIT_MAP = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 function toBnDigits(input: string): string {
@@ -1946,11 +1947,10 @@ export function AuthScreen({
                 Shop Rent
               </div>
               <div>
-                <h1
-                  className="auth-brand-title font-display mt-1 inline-block pb-0.5 text-[38px] font-bold leading-tight sm:text-[42px] md:text-[38px] lg:text-[48px] xl:text-[54px]"
-                  style={{ textWrap: 'balance' }}
-                >
-                  {isEn && displayMarket === 'ডাক্তার বাজার' ? 'Daktar Bazar' : displayMarket}
+                <h1 className="m-0">
+                  <NewYearBrandWordmark
+                    label={isEn && displayMarket === 'ডাক্তার বাজার' ? 'Daktar Bazar' : displayMarket}
+                  />
                 </h1>
               </div>
               <div className="auth-brand-address mt-1.5 flex items-center gap-1.5 text-[17px] font-medium md:text-base lg:text-xl">
