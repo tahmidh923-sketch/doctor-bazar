@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import test from 'node:test';
 import {
+  PHONE_AUTH_DOMAIN,
   buildPublicAgreementPayload,
   cleanAmount,
   cleanLocationCity,
@@ -8,82 +9,106 @@ import {
   isAdminEmail,
   isMonthKey,
   isValidMediaDataUrl,
-  makeEntityId,
   normalizeEmail,
   parseApiUrl,
+  phoneToAuthEmail,
   pickNominatimLabel,
   sanitizeEmailCategories,
   sanitizeId,
 } from './firebaseBackendHelpers';
 
-describe('firebaseBackendHelpers', () => {
-  it('validates admin email strictly (case-insensitive, trimmed)', () => {
-    assert.equal(isAdminEmail('tahmidh923@gmail.com'), true);
-    assert.equal(isAdminEmail('  TAHMIDH923@GMAIL.COM  '), true);
-    assert.equal(isAdminEmail('other@gmail.com'), false);
-    assert.equal(isAdminEmail(null), false);
-    assert.equal(isAdminEmail(''), false);
-  });
+test('phoneToAuthEmail converts BD mobile formats to deterministic synthetic email', () => {
+  assert.equal(phoneToAuthEmail('01712-345678'), `p_01712345678@${PHONE_AUTH_DOMAIN}`);
+  assert.equal(phoneToAuthEmail('01712 345 678'), `p_01712345678@${PHONE_AUTH_DOMAIN}`);
+  assert.equal(phoneToAuthEmail('০১৭১২৩৪৫৬৭৮'), `p_01712345678@${PHONE_AUTH_DOMAIN}`);
+  assert.equal(phoneToAuthEmail('8801712345678'), `p_01712345678@${PHONE_AUTH_DOMAIN}`);
+  assert.equal(phoneToAuthEmail('+880 1712-345678'), `p_01712345678@${PHONE_AUTH_DOMAIN}`);
+});
 
-  it('normalizes emails and sanitizes IDs safely', () => {
-    assert.equal(normalizeEmail('  User@Example.COM '), 'user@example.com');
-    assert.equal(normalizeEmail(123), '');
-    assert.equal(sanitizeId('shop-1/../../etc', 's'), 'shop-1_______etc');
-    assert.equal(sanitizeId('   ', 's').startsWith('s_'), true);
-  });
+test('phoneToAuthEmail rejects invalid or too-short inputs', () => {
+  assert.equal(phoneToAuthEmail(''), '');
+  assert.equal(phoneToAuthEmail('123'), '');
+  assert.equal(phoneToAuthEmail('abc'), '');
+  assert.equal(phoneToAuthEmail('12345678901234567890'), '');
+});
 
-  it('clamps text and monetary amounts safely', () => {
-    assert.equal(cleanText('  hello world  ', 5), 'hello');
-    assert.equal(cleanText(null, 10), '');
-    assert.equal(cleanAmount('1250.6'), 1251);
-    assert.equal(cleanAmount(-500), 0);
-    assert.equal(cleanAmount('NaN'), 0);
-    assert.equal(cleanAmount(999_999_999), 10_000_000);
-  });
+test('isAdminEmail matches configured owner email case-insensitively', () => {
+  assert.equal(isAdminEmail('tahmidh923@gmail.com'), true);
+  assert.equal(isAdminEmail('  TahmidH923@GMAIL.COM '), true);
+  assert.equal(isAdminEmail('other@example.com'), false);
+  assert.equal(isAdminEmail(null), false);
+  assert.equal(isAdminEmail(undefined), false);
+});
 
-  it('validates month keys and safe image data URLs', () => {
-    assert.equal(isMonthKey('2026-04'), true);
-    assert.equal(isMonthKey('2026-12'), true);
-    assert.equal(isMonthKey('2026-00'), false);
-    assert.equal(isMonthKey('2026-13'), false);
-    assert.equal(isMonthKey('26-04'), false);
+test('normalizeEmail trims, lowercases, and clamps length', () => {
+  assert.equal(normalizeEmail('  Test@Example.COM '), 'test@example.com');
+  assert.equal(normalizeEmail(123), '');
+  assert.equal(normalizeEmail('a'.repeat(300)).length, 160);
+});
 
-    assert.equal(isValidMediaDataUrl('', 100), true);
-    assert.equal(isValidMediaDataUrl('/owner-avatar.jpg', 100), true);
-    assert.equal(isValidMediaDataUrl('data:image/png;base64,iVBORw0KGgo=', 1000), true);
-    assert.equal(isValidMediaDataUrl('data:image/svg+xml;base64,PHN2Zz4=', 1000), false);
-    assert.equal(isValidMediaDataUrl('javascript:alert(1)', 1000), false);
-    assert.equal(isValidMediaDataUrl('data:image/jpeg;base64,AAAA', 10), false);
-  });
+test('sanitizeId preserves valid tokens and strips unsafe characters', () => {
+  assert.equal(sanitizeId('shop_12-a', 'shop'), 'shop_12-a');
+  assert.equal(sanitizeId('bad/id?x=1', 'shop'), 'bad_id_x_1');
+  assert.match(sanitizeId('', 'inv'), /^inv_\d+$/);
+});
 
-  it('parses API routes and query params cleanly', () => {
-    const parsed = parseApiUrl('/api/admin/shops/shop_1/?month=2026-04');
-    assert.equal(parsed.pathname, '/api/admin/shops/shop_1');
-    assert.deepEqual(parsed.segments, ['api', 'admin', 'shops', 'shop_1']);
-    assert.equal(parsed.params.get('month'), '2026-04');
-  });
+test('cleanText and cleanAmount sanitize bounds safely', () => {
+  assert.equal(cleanText('  hello  ', 4), 'hell');
+  assert.equal(cleanText(null, 20), '');
+  assert.equal(cleanAmount('1500.6'), 1501);
+  assert.equal(cleanAmount(-50), 0);
+  assert.equal(cleanAmount('NaN'), 0);
+  assert.equal(cleanAmount(99_000_000, 10_000), 10_000);
+});
 
-  it('sanitizes email categories and builds bounded public agreement payload', () => {
-    assert.deepEqual(
-      sanitizeEmailCategories(['payments', 'invalid', 'payments', 'notices']),
-      ['payments', 'notices'],
-    );
-    const ag = buildPublicAgreementPayload('owner_1', undefined);
-    assert.equal(ag.ownerId, 'owner_1');
-    assert.equal(Array.isArray(ag.rulesBn), true);
-    assert.equal(Array.isArray(ag.pledgeLinesBn), true);
-    assert.equal(typeof ag.headingBn, 'string');
-    assert.equal(makeEntityId('shop').startsWith('shop_'), true);
-  });
+test('isMonthKey validates YYYY-MM format strictly', () => {
+  assert.equal(isMonthKey('2026-01'), true);
+  assert.equal(isMonthKey('2026-12'), true);
+  assert.equal(isMonthKey('2026-00'), false);
+  assert.equal(isMonthKey('2026-13'), false);
+  assert.equal(isMonthKey('2026-1'), false);
+  assert.equal(isMonthKey(202601), false);
+});
 
-  it('cleans Nominatim location labels accurately', () => {
-    assert.equal(cleanLocationCity('Barishal District'), 'Barishal');
-    assert.equal(cleanLocationCity('বরিশাল জেলা'), 'বরিশাল');
-    assert.equal(
-      pickNominatimLabel({ village: 'Mridharhat', state_district: 'Barishal District' }),
-      'Mridharhat, Barishal',
-    );
-    assert.equal(pickNominatimLabel({ road: 'Main Road' }), 'Main Road');
-    assert.equal(pickNominatimLabel(undefined), '');
-  });
+test('isValidMediaDataUrl accepts safe image formats and rejects SVG/script payloads', () => {
+  assert.equal(isValidMediaDataUrl('', 500), true);
+  assert.equal(isValidMediaDataUrl('/owner-avatar.jpg', 500), true);
+  assert.equal(isValidMediaDataUrl('data:image/png;base64,iVBORw0KGgo=', 500), true);
+  assert.equal(isValidMediaDataUrl('data:image/svg+xml;base64,PHN2Zz4=', 500), false);
+  assert.equal(isValidMediaDataUrl('javascript:alert(1)', 500), false);
+  assert.equal(isValidMediaDataUrl('data:image/png;base64,AAAA', 10), false);
+});
+
+test('parseApiUrl splits pathname, segments, and query parameters', () => {
+  const parsed = parseApiUrl('/api/admin/invoices/?month=2026-05&status=due');
+  assert.equal(parsed.pathname, '/api/admin/invoices');
+  assert.deepEqual(parsed.segments, ['api', 'admin', 'invoices']);
+  assert.equal(parsed.params.get('month'), '2026-05');
+  assert.equal(parsed.params.get('status'), 'due');
+});
+
+test('sanitizeEmailCategories deduplicates and keeps only valid categories', () => {
+  assert.deepEqual(
+    sanitizeEmailCategories(['payments', 'invalid', 'payments', 'notices', 'complaints']),
+    ['payments', 'notices', 'complaints'],
+  );
+  assert.deepEqual(sanitizeEmailCategories('payments'), []);
+});
+
+test('buildPublicAgreementPayload sets ownerId and clamps fields', () => {
+  const payload = buildPublicAgreementPayload('uid_123', undefined);
+  assert.equal(payload.ownerId, 'uid_123');
+  assert.equal(typeof payload.headingBn, 'string');
+  assert.equal(Array.isArray(payload.rulesBn), true);
+});
+
+test('cleanLocationCity and pickNominatimLabel format Bengali and English labels', () => {
+  assert.equal(cleanLocationCity('Barishal District'), 'Barishal');
+  assert.equal(cleanLocationCity('বরিশাল জেলা'), 'বরিশাল');
+  assert.equal(
+    pickNominatimLabel({ village: 'Mridharhat', county: 'Barishal District' }),
+    'Mridharhat, Barishal',
+  );
+  assert.equal(pickNominatimLabel({ road: 'Station Road' }), 'Station Road');
+  assert.equal(pickNominatimLabel(undefined), '');
 });

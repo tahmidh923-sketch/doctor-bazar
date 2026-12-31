@@ -23,17 +23,27 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function hasPublicMarket() {
+      return exists(/databases/$(database)/documents/publicConfig/market);
+    }
+
+    function isMarketOwnerByConfig() {
+      return isSignedIn() && hasPublicMarket() &&
+        get(/databases/$(database)/documents/publicConfig/market).data.activeMarketId == request.auth.uid;
+    }
+
     function isVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+      return isSignedIn();
     }
 
     function isOwner(ownerId) {
-      return isVerified() && request.auth.uid == ownerId;
+      return isSignedIn() && request.auth.uid == ownerId;
     }
 
     function isAdmin() {
-      return isVerified() && (
-        request.auth.token.email == 'tahmidh923@gmail.com' ||
+      return isSignedIn() && (
+        isMarketOwnerByConfig() ||
+        (request.auth.token.email_verified == true && request.auth.token.email == 'tahmidh923@gmail.com') ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
@@ -43,7 +53,7 @@ service cloud.firestore {
     }
 
     function hasMemberDoc(ownerId) {
-      return isVerified() && exists(/databases/$(database)/documents/markets/$(ownerId)/tenantMembers/$(request.auth.uid));
+      return isSignedIn() && exists(/databases/$(database)/documents/markets/$(ownerId)/tenantMembers/$(request.auth.uid));
     }
 
     function getMember(ownerId) {
@@ -353,7 +363,9 @@ service cloud.firestore {
     match /publicConfig/market {
       allow get: if true;
       allow list, delete: if false;
-      allow create, update: if isAdmin()
+      allow create: if isSignedIn()
+        && (!hasPublicMarket() || isAdmin())
+        && incoming().activeMarketId == request.auth.uid
         && incoming().keys().hasAll([
           'activeMarketId', 'marketName', 'address', 'currencySymbol',
           'defaultDueDay', 'rentReminderStartDay', 'updatedAt'
@@ -364,12 +376,40 @@ service cloud.firestore {
         ])
         && isValidPublicMarketConfig(incoming())
         && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && incoming().keys().hasAll([
+          'activeMarketId', 'marketName', 'address', 'currencySymbol',
+          'defaultDueDay', 'rentReminderStartDay', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'activeMarketId', 'marketName', 'address', 'currencySymbol',
+          'defaultDueDay', 'rentReminderStartDay', 'updatedAt'
+        ])
+        && incoming().activeMarketId == existing().activeMarketId
+        && isValidPublicMarketConfig(incoming())
+        && incoming().updatedAt == request.time;
     }
 
     match /publicConfig/agreement {
       allow get: if true;
       allow list, delete: if false;
-      allow create, update: if isAdmin()
+      allow create: if isSignedIn()
+        && ((!hasPublicMarket() && incoming().ownerId == request.auth.uid) || isAdmin())
+        && incoming().keys().hasAll([
+          'ownerId', 'stepLabelBn', 'stepLabelEn', 'headingBn', 'headingEn',
+          'introBn', 'introEn', 'hadithTitleBn', 'hadithTitleEn',
+          'agreeQuestionBn', 'agreeQuestionEn', 'pendingMessageBn', 'pendingMessageEn',
+          'pledgeLinesBn', 'pledgeLinesEn', 'rulesBn', 'rulesEn', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'ownerId', 'stepLabelBn', 'stepLabelEn', 'headingBn', 'headingEn',
+          'introBn', 'introEn', 'hadithTitleBn', 'hadithTitleEn',
+          'agreeQuestionBn', 'agreeQuestionEn', 'pendingMessageBn', 'pendingMessageEn',
+          'pledgeLinesBn', 'pledgeLinesEn', 'rulesBn', 'rulesEn', 'updatedAt'
+        ])
+        && isValidPublicAgreementConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
         && incoming().keys().hasAll([
           'ownerId', 'stepLabelBn', 'stepLabelEn', 'headingBn', 'headingEn',
           'introBn', 'introEn', 'hadithTitleBn', 'hadithTitleEn',
@@ -389,10 +429,10 @@ service cloud.firestore {
     // Root market document (settings & ownership anchor)
     match /markets/{ownerId} {
       allow get: if isValidId(ownerId) && (isOwner(ownerId) || isAdmin());
-      allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
-      allow create: if isVerified()
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
         && isValidId(ownerId)
-        && (isOwner(ownerId) || isAdmin())
+        && ((isOwner(ownerId) && !hasPublicMarket()) || isAdmin())
         && incoming().keys().hasAll([
           'ownerId', 'marketName', 'address', 'ownerName', 'ownerPhone',
           'currencySymbol', 'defaultDueDay', 'rentReminderStartDay',
@@ -572,17 +612,17 @@ service cloud.firestore {
           isOwner(ownerId) ||
           isAdmin() ||
           (
-            isVerified() && (
+            isSignedIn() && (
               ('authUid' in existing() && existing().authUid == request.auth.uid) ||
-              ('googleEmail' in existing() && existing().googleEmail != '' && existing().googleEmail == request.auth.token.email)
+              (request.auth.token.email_verified == true && 'googleEmail' in existing() && existing().googleEmail != '' && existing().googleEmail == request.auth.token.email)
             )
           )
         );
-        allow list: if isVerified() && (
+        allow list: if isSignedIn() && (
           existing().ownerId == request.auth.uid ||
           isAdmin() ||
           ('authUid' in existing() && existing().authUid == request.auth.uid) ||
-          ('googleEmail' in existing() && existing().googleEmail != '' && existing().googleEmail == request.auth.token.email)
+          (request.auth.token.email_verified == true && 'googleEmail' in existing() && existing().googleEmail != '' && existing().googleEmail == request.auth.token.email)
         );
         allow create: if isVerified()
           && isValidId(ownerId)

@@ -1,9 +1,8 @@
-import { auth } from '../firebase';
 import { handleFirebaseApiRequest } from '../services/firebaseBackend';
 
 export type ApiBackendMode = 'auto' | 'firebase' | 'express';
 
-let apiBackendMode: ApiBackendMode = 'auto';
+let apiBackendMode: ApiBackendMode = 'firebase';
 
 export function setApiBackendMode(mode: ApiBackendMode): void {
   apiBackendMode = mode;
@@ -14,9 +13,7 @@ export function getApiBackendMode(): ApiBackendMode {
 }
 
 export function isFirebaseApiMode(): boolean {
-  if (apiBackendMode === 'firebase') return true;
-  if (apiBackendMode === 'express') return false;
-  return Boolean(auth.currentUser?.emailVerified);
+  return apiBackendMode !== 'express';
 }
 
 export class ApiError extends Error {
@@ -75,11 +72,7 @@ export async function apiFetch<T>(
     );
   }
 
-  if (
-    options.token === 'firebase' ||
-    apiBackendMode === 'firebase' ||
-    (apiBackendMode === 'auto' && Boolean(auth.currentUser?.emailVerified))
-  ) {
+  if (options.token === 'firebase' || apiBackendMode !== 'express') {
     return runFirebaseApi<T>(url, method, options.body);
   }
 
@@ -98,16 +91,6 @@ export async function apiFetch<T>(
         : 'সার্ভারের সাথে সংযোগ করা যাচ্ছে না।',
       0,
     );
-  }
-
-  const contentType = (res.headers.get('content-type') || '').toLowerCase();
-  const isNonJsonResponse = !contentType.includes('application/json');
-  const isMissingExpressBackend =
-    url.startsWith('/api/') && (res.status === 404 || res.status === 405 || isNonJsonResponse);
-
-  if (isMissingExpressBackend && apiBackendMode === 'auto') {
-    apiBackendMode = 'firebase';
-    return runFirebaseApi<T>(url, method, options.body);
   }
 
   const data = (await res.json().catch(() => ({}))) as { error?: string } & T;

@@ -1590,7 +1590,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
                 </button>
               </div>
 
-              {!cloudUserUid ? (
+              {!cloudUserUid && !isFirebaseApiMode() && token !== 'firebase' ? (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6C978] bg-[#FFFBF0] px-4 py-3 text-sm text-[#5F4B43]">
                   <span>
                     {isEn

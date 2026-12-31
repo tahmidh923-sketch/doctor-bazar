@@ -400,17 +400,9 @@ export default function App() {
           await auth.authStateReady().catch(() => {});
         }
 
-        const fbUser = auth.currentUser;
-        let status: OfflineAuthStatus;
-        let resolvedToken: string | null = null;
-
-        if (fbUser && fbUser.emailVerified) {
-          setApiBackendMode('firebase');
-          status = await resolveFirebaseAuthStatus();
-          resolvedToken = status.user ? 'firebase' : null;
-        } else {
-          status = await apiFetch<OfflineAuthStatus>('/api/auth/status');
-        }
+        setApiBackendMode('firebase');
+        const status = await resolveFirebaseAuthStatus();
+        const resolvedToken: string | null = status.user ? 'firebase' : null;
 
         const edits = loadPersistentEdits();
         const mergedSettings = applyPersistentEditsToSettings(

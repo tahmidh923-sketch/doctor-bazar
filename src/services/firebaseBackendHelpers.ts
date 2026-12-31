@@ -1,7 +1,9 @@
 import type { ApplicationAgreement, EmailNotificationCategory, PaymentMethod } from '../types/domain';
 import { cloneDefaultAgreement, normalizeApplicationAgreement } from '../utils/agreementConfig';
+import { normalizePhone } from '../utils/rentLogic';
 
 export const ADMIN_EMAIL = 'tahmidh923@gmail.com';
+export const PHONE_AUTH_DOMAIN = 'daktarbazar.app';
 export const ID_REGEX = /^[a-zA-Z0-9_-]+$/;
 export const ALLOWED_METHODS: PaymentMethod[] = ['cash', 'bkash', 'nagad', 'rocket', 'bank'];
 export const ALLOWED_COMPLAINT_STATUSES = ['open', 'in_progress', 'resolved'] as const;
@@ -11,6 +13,12 @@ export const ALLOWED_EMAIL_CATEGORIES: EmailNotificationCategory[] = [
   'notices',
   'complaints',
 ];
+
+export function phoneToAuthEmail(rawPhone: string): string {
+  const digits = normalizePhone(rawPhone);
+  if (!digits || !/^\d{6,15}$/.test(digits)) return '';
+  return `p_${digits}@${PHONE_AUTH_DOMAIN}`;
+}
 
 export function isAdminEmail(email: string | null | undefined): boolean {
   if (!email) return false;
