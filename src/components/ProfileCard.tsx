@@ -203,7 +203,7 @@ export function ProfileCard({
   return (
     <section className="space-y-5">
       <div className="rounded-2xl border border-[#E8DEC9] bg-[#FFFDF9] p-6 text-center">
-        <div className="mx-auto flex h-32 w-32 items-center justify-center overflow-hidden rounded-full bg-[#F3EADD] ring-4 ring-[#F5EDE1]">
+        <div className="avatar-side-glow mx-auto flex h-32 w-32 items-center justify-center overflow-hidden rounded-full bg-[#F3EADD] ring-4 ring-[#F5EDE1]">
           {hasValidAvatar ? (
             <img
               src={avatarUrl}
@@ -216,6 +216,10 @@ export function ProfileCard({
             <User className="h-14 w-14 text-[#9E8B7F]" />
           )}
         </div>
+
+        <h2 className="profile-name-glow mx-auto mt-3 max-w-full truncate px-1 text-xl font-bold leading-snug">
+          {name}
+        </h2>
 
         <input
           ref={fileInputRef}
@@ -258,7 +262,7 @@ export function ProfileCard({
           {!onSaveInfo ? (
             <div className="flex items-center justify-between gap-4 py-3 text-sm">
               <span className="text-[#6D5B54]">নাম</span>
-              <span className="text-right font-semibold text-[#2B1B1C]">{name}</span>
+              <span className="profile-name-glow text-right font-bold">{name}</span>
             </div>
           ) : null}
         </div>

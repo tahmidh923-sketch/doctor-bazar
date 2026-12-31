@@ -1010,15 +1010,23 @@ html.dark .hero-topbar-brand {
   filter: drop-shadow(0 0 10px rgba(254, 240, 138, 0.38));
 }
 
-.market-brand-glow-surface {
+.market-brand-glow-surface,
+.profile-name-glow {
   background: linear-gradient(95deg, #7d1d23 0%, #b45309 58%, #d97706 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 0 9px rgba(180, 83, 9, 0.22));
+  padding-bottom: 1px;
 }
 
-html[data-theme="emerald"] .market-brand-glow-surface {
+.profile-name-glow {
+  width: fit-content;
+  max-width: 100%;
+}
+
+html[data-theme="emerald"] .market-brand-glow-surface,
+html[data-theme="emerald"] .profile-name-glow {
   background: linear-gradient(95deg, #0d5439 0%, #059669 60%, #10b981 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1026,7 +1034,8 @@ html[data-theme="emerald"] .market-brand-glow-surface {
   filter: drop-shadow(0 0 9px rgba(16, 185, 129, 0.22));
 }
 
-html[data-theme="royal"] .market-brand-glow-surface {
+html[data-theme="royal"] .market-brand-glow-surface,
+html[data-theme="royal"] .profile-name-glow {
   background: linear-gradient(95deg, #163e6e 0%, #2563eb 60%, #0ea5e9 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1034,7 +1043,8 @@ html[data-theme="royal"] .market-brand-glow-surface {
   filter: drop-shadow(0 0 9px rgba(37, 99, 235, 0.22));
 }
 
-html[data-theme="amber"] .market-brand-glow-surface {
+html[data-theme="amber"] .market-brand-glow-surface,
+html[data-theme="amber"] .profile-name-glow {
   background: linear-gradient(95deg, #783f06 0%, #b45309 55%, #f59e0b 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1395,7 +1405,8 @@ html[data-theme="amber"] .market-brand-glow-surface {
   }
 
   html.dark .market-brand-glow,
-  html.dark .market-brand-glow-surface {
+  html.dark .market-brand-glow-surface,
+  html.dark .profile-name-glow {
     background: linear-gradient(95deg, #fde047 0%, #fb923c 52%, #fb7185 100%) !important;
     -webkit-background-clip: text !important;
     background-clip: text !important;

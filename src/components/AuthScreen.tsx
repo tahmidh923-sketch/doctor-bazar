@@ -26,8 +26,11 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { signInWithPopup } from 'firebase/auth';
+import { auth, googleProvider } from '../firebase';
+import { signInWithGoogleForApp } from '../services/firebaseBackend';
 import type { ApplicationAgreement, SafeUser, UserRole } from '../types/domain';
-import { apiFetch } from '../utils/api';
+import { apiFetch, isFirebaseApiMode, setApiBackendMode } from '../utils/api';
 import { normalizeApplicationAgreement } from '../utils/agreementConfig';
 import { computeDailyPrayerTimes, formatMinutes12h } from '../utils/prayerTimes';
 import { usePWAInstall } from '../hooks/usePWAInstall';
@@ -228,6 +231,15 @@ export function AuthScreen({
   const [pendingMessage, setPendingMessage] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
+  const [googleNotice, setGoogleNotice] = useState<{
+    tone: 'info' | 'warn';
+    text: string;
+    showReapply?: boolean;
+  } | null>(null);
+  const [connectedGoogleEmail, setConnectedGoogleEmail] = useState<string>(() =>
+    auth.currentUser?.emailVerified ? auth.currentUser.email || '' : '',
+  );
   const [error, setError] = useState('');
 
   const { lang, isEn } = useLanguage();
@@ -497,13 +509,63 @@ export function AuthScreen({
 
   function switchMode(next: AuthMode) {
     setError('');
+    setGoogleNotice(null);
     setShowPassword(false);
     if (next === 'register') {
       setRegisterStep('agreement');
       setAgreeChoice(null);
       setPendingMessage('');
+      setConnectedGoogleEmail(auth.currentUser?.emailVerified ? auth.currentUser.email || '' : '');
     }
     setMode(next);
+  }
+
+  async function handleGoogleLogin() {
+    setError('');
+    setGoogleNotice(null);
+    setGoogleSubmitting(true);
+    try {
+      const res = await signInWithGoogleForApp(role);
+      if (res.kind === 'authenticated') {
+        setApiBackendMode('firebase');
+        onAuthenticated('firebase', res.user);
+        return;
+      }
+      if (res.kind === 'pending_application') {
+        setGoogleNotice({ tone: 'info', text: res.message });
+        return;
+      }
+      if (res.kind === 'rejected_application') {
+        setGoogleNotice({ tone: 'warn', text: res.message, showReapply: true });
+        return;
+      }
+      // needs_application: take shopkeeper smoothly to agreement step with Google verified
+      setApiBackendMode('firebase');
+      setConnectedGoogleEmail(res.email || auth.currentUser?.email || '');
+      if (res.displayName && !regName) {
+        setRegName(res.displayName);
+      }
+      setRegisterStep('agreement');
+      setAgreeChoice(null);
+      setPendingMessage('');
+      setMode('register');
+      setGoogleNotice({
+        tone: 'info',
+        text: isEn
+          ? `Google verified (${res.email}). Accept the agreement to submit your shopkeeper application.`
+          : `Google অ্যাকাউন্ট (${res.email}) যুক্ত হয়েছে। নিচের চুক্তিনামায় সম্মতি দিয়ে আবেদন জমা দিন।`,
+      });
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : isEn
+            ? 'Could not sign in with Google. Please try again.'
+            : 'Google দিয়ে লগইন করা যায়নি। আবার চেষ্টা করুন।',
+      );
+    } finally {
+      setGoogleSubmitting(false);
+    }
   }
 
   async function handleLogin(e: React.FormEvent) {
@@ -561,6 +623,18 @@ export function AuthScreen({
     setError('');
     setSubmitting(true);
     try {
+      const useFirebaseMode = isFirebaseApiMode() || Boolean(connectedGoogleEmail);
+      if (useFirebaseMode && !auth.currentUser?.emailVerified) {
+        const cred = await signInWithPopup(auth, googleProvider);
+        if (!cred.user.emailVerified) {
+          throw new Error(
+            isEn ? 'Your Google email is not verified.' : 'আপনার Google ইমেইলটি ভেরিফাই করা নেই।',
+          );
+        }
+        setConnectedGoogleEmail(cred.user.email || '');
+        setApiBackendMode('firebase');
+      }
+
       const data = await apiFetch<{ pendingApproval?: boolean; message?: string; token?: string; user?: SafeUser }>(
         '/api/auth/register-tenant',
         {
@@ -578,7 +652,7 @@ export function AuthScreen({
       if (data.pendingApproval || !data.token || !data.user) {
         setPendingMessage(
           data.message ||
-            'আপনার আবেদন ও চুক্তিনামা বাজার কর্তৃপক্ষের কাছে পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করলে মোবাইল নাম্বার ও পাসওয়ার্ড দিয়ে ঢুকতে পারবেন।',
+            'আপনার আবেদন ও চুক্তিনামা বাজার কর্তৃপক্ষের কাছে পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করলে ঢুকতে পারবেন।',
         );
         setRegisterStep('submitted');
         setRegPassword('');
@@ -586,7 +660,20 @@ export function AuthScreen({
       }
       onAuthenticated(data.token, data.user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'আবেদন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।');
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setError(
+          isEn ? 'Google sign-in was cancelled.' : 'Google লগইন বাতিল করা হয়েছে। আবার চেষ্টা করুন।',
+        );
+      } else if (code === 'auth/unauthorized-domain') {
+        setError(
+          isEn
+            ? 'This domain is not yet added in Firebase Authorized Domains.'
+            : 'এই ডোমেইনটি Firebase Console-এ Authorized Domains তালিকায় যুক্ত নেই।',
+        );
+      } else {
+        setError(err instanceof Error ? err.message : 'আবেদন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -1995,6 +2082,7 @@ export function AuthScreen({
                     onClick={() => {
                       setRole('admin');
                       setError('');
+                      setGoogleNotice(null);
                     }}
                     className={`min-h-[40px] rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                       role === 'admin'
@@ -2011,6 +2099,7 @@ export function AuthScreen({
                     onClick={() => {
                       setRole('tenant');
                       setError('');
+                      setGoogleNotice(null);
                     }}
                     className={`min-h-[40px] rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                       role === 'tenant'
@@ -2022,7 +2111,90 @@ export function AuthScreen({
                   </button>
                 </div>
 
-                <form onSubmit={handleLogin} className="mt-5 space-y-4">
+                {/* Primary Google Sign-In (works everywhere including Vercel) */}
+                <div className="mt-5 space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => void handleGoogleLogin()}
+                    disabled={googleSubmitting || submitting}
+                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-2xl border border-[#D8CBB8] bg-white px-4 py-2.5 text-[15px] font-semibold text-[#2B1B1C] shadow-xs transition-colors hover:bg-[#FAF4EA] disabled:opacity-70"
+                  >
+                    {googleSubmitting ? (
+                      <span className="inline-flex items-center gap-2" aria-hidden="true">
+                        <span className="loading-dot !h-2 !w-2 !bg-[#0A6270]" />
+                        <span className="loading-dot loading-dot-2 !h-2 !w-2 !bg-[#0A6270]" />
+                        <span className="loading-dot loading-dot-3 !h-2 !w-2 !bg-[#0A6270]" />
+                      </span>
+                    ) : (
+                      <>
+                        <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            fill="#4285F4"
+                            d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+                          />
+                          <path
+                            fill="#34A853"
+                            d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+                          />
+                          <path
+                            fill="#FBBC05"
+                            d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+                          />
+                          <path
+                            fill="#EA4335"
+                            d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+                          />
+                        </svg>
+                        <span>
+                          {role === 'admin'
+                            ? isEn
+                              ? 'Continue with Google (Admin)'
+                              : 'Google দিয়ে অ্যাডমিন লগইন'
+                            : isEn
+                              ? 'Continue with Google (Shopkeeper)'
+                              : 'Google দিয়ে দোকানদার লগইন'}
+                        </span>
+                      </>
+                    )}
+                  </button>
+
+                  {googleNotice ? (
+                    <div
+                      role="status"
+                      className={`rounded-xl border px-3.5 py-2.5 text-center text-xs font-medium leading-relaxed ${
+                        googleNotice.tone === 'warn'
+                          ? 'border-[#EAC5C5] bg-[#FCEAEA] text-[#B4232A]'
+                          : 'border-[#BBD9C7] bg-[#EDF7F1] text-[#145338]'
+                      }`}
+                    >
+                      <p>{googleNotice.text}</p>
+                      {googleNotice.showReapply ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGoogleNotice(null);
+                            setRegisterStep('agreement');
+                            setAgreeChoice(null);
+                            setMode('register');
+                          }}
+                          className="mt-2 inline-flex items-center justify-center rounded-lg bg-[#7D1D23] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#64151B]"
+                        >
+                          {isEn ? 'Apply Again' : 'আবার আবেদন করুন'}
+                        </button>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  <div className="flex items-center gap-3 pt-1">
+                    <span className="h-px flex-1 bg-[#E5D8C5]" />
+                    <span className="text-[11px] font-medium text-[#7A675D]">
+                      {isEn ? 'or mobile & password' : 'অথবা মোবাইল ও পাসওয়ার্ড দিয়ে'}
+                    </span>
+                    <span className="h-px flex-1 bg-[#E5D8C5]" />
+                  </div>
+                </div>
+
+                <form onSubmit={handleLogin} className="mt-4 space-y-4">
                   <div>
                     <label htmlFor="login-phone" className="block text-sm font-medium text-[#3D2A29]">
                       {isEn ? 'Mobile Number' : 'মোবাইল নাম্বার'}
@@ -2409,9 +2581,13 @@ export function AuthScreen({
                     <div className="shopkeeper-callout mt-3 flex items-center gap-2 rounded-xl border border-[#BBD9C7] bg-[#EDF7F1] px-3 py-2 text-xs font-semibold text-[#145338]">
                       <CheckCircle2 className="shopkeeper-icon h-4 w-4 shrink-0 text-[#1B6B4A]" />
                       <span className="shopkeeper-lead">
-                        {isEn
-                          ? 'Agreement accepted (Yes) — submit for Admin approval.'
-                          : 'চুক্তিনামায় সম্মতি দেওয়া হয়েছে (হ্যাঁ) — জমা দিলে অ্যাডমিনের কাছে নোটিশ যাবে।'}
+                        {connectedGoogleEmail
+                          ? isEn
+                            ? `Agreement accepted · Google: ${connectedGoogleEmail}`
+                            : `চুক্তিনামায় সম্মতি দেওয়া হয়েছে · Google: ${connectedGoogleEmail}`
+                          : isEn
+                            ? 'Agreement accepted (Yes) — submit for Admin approval.'
+                            : 'চুক্তিনামায় সম্মতি দেওয়া হয়েছে (হ্যাঁ) — জমা দিলে অ্যাডমিনের কাছে নোটিশ যাবে।'}
                       </span>
                     </div>
 
@@ -2470,31 +2646,39 @@ export function AuthScreen({
                           className="mt-1 w-full rounded-xl border border-[#DFD3C1] bg-white px-3.5 py-2.5 font-mono text-sm tabular-nums text-[#2B1B1C] outline-none focus:border-[#7D1D23]"
                         />
                       </div>
-                      <div>
-                        <label htmlFor="reg-password" className="block text-sm font-medium text-[#3D2A29]">
-                          {isEn ? 'Password (min 6 characters)' : 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)'}
-                        </label>
-                        <div className="relative mt-1">
-                          <input
-                            id="reg-password"
-                            type={showPassword ? 'text' : 'password'}
-                            required
-                            minLength={6}
-                            value={regPassword}
-                            onChange={(e) => setRegPassword(e.target.value)}
-                            placeholder={isEn ? 'Set a password' : 'নতুন পাসওয়ার্ড দিন'}
-                            className="w-full rounded-xl border border-[#DFD3C1] bg-white px-3.5 py-2.5 pr-11 text-sm text-[#2B1B1C] outline-none focus:border-[#7D1D23]"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword((v) => !v)}
-                            aria-label={showPassword ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন'}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#6D5B54] hover:text-[#2B1B1C]"
-                          >
-                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                          </button>
+                      {!(connectedGoogleEmail || isFirebaseApiMode()) ? (
+                        <div>
+                          <label htmlFor="reg-password" className="block text-sm font-medium text-[#3D2A29]">
+                            {isEn ? 'Password (min 6 characters)' : 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)'}
+                          </label>
+                          <div className="relative mt-1">
+                            <input
+                              id="reg-password"
+                              type={showPassword ? 'text' : 'password'}
+                              required
+                              minLength={6}
+                              value={regPassword}
+                              onChange={(e) => setRegPassword(e.target.value)}
+                              placeholder={isEn ? 'Set a password' : 'নতুন পাসওয়ার্ড দিন'}
+                              className="w-full rounded-xl border border-[#DFD3C1] bg-white px-3.5 py-2.5 pr-11 text-sm text-[#2B1B1C] outline-none focus:border-[#7D1D23]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword((v) => !v)}
+                              aria-label={showPassword ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন'}
+                              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#6D5B54] hover:text-[#2B1B1C]"
+                            >
+                              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                            </button>
+                          </div>
                         </div>
-                      </div>
+                      ) : !connectedGoogleEmail ? (
+                        <p className="rounded-xl border border-[#CFE3E6] bg-[#F1F8F9] px-3 py-2 text-xs font-medium text-[#0A5866]">
+                          {isEn
+                            ? 'Submitting will verify your Google account so you can sign in securely anytime.'
+                            : 'আবেদন জমা দেওয়ার সময় আপনার Google অ্যাকাউন্ট যাচাই হবে — পরে ওই Google দিয়েই সরাসরি ঢুকতে পারবেন।'}
+                        </p>
+                      ) : null}
 
                       {error ? (
                         <p

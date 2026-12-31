@@ -1,8 +1,43 @@
 {
   "entities": {
+    "PublicMarketConfig": {
+      "title": "PublicMarketConfig",
+      "description": "Non-PII public market display and payment config used on the landing page and by signed-in tenants to locate the active market.",
+      "type": "object",
+      "properties": {
+        "activeMarketId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "marketName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 200 },
+        "currencySymbol": { "type": "string", "maxLength": 8 },
+        "defaultDueDay": { "type": "number" },
+        "rentReminderStartDay": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "activeMarketId",
+        "marketName",
+        "address",
+        "currencySymbol",
+        "defaultDueDay",
+        "rentReminderStartDay",
+        "updatedAt"
+      ]
+    },
+    "PaymentConfig": {
+      "title": "PaymentConfig",
+      "description": "Active-member-only bKash and Nagad receiving numbers.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bkashNumber": { "type": "string", "maxLength": 24 },
+        "nagadNumber": { "type": "string", "maxLength": 24 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "bkashNumber", "nagadNumber", "updatedAt"]
+    },
     "Market": {
       "title": "Market",
-      "description": "Root market settings owned by a verified Firebase user for Online shop rent-27.",
+      "description": "Root market settings owned by a verified Firebase admin user for Online shop rent-27.",
       "type": "object",
       "properties": {
         "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -16,6 +51,12 @@
         "bkashNumber": { "type": "string", "maxLength": 24 },
         "nagadNumber": { "type": "string", "maxLength": 24 },
         "autoMonthlyBilling": { "type": "boolean" },
+        "receiptSeq": { "type": "number" },
+        "lastAutoBillingMonth": { "type": "string", "maxLength": 10 },
+        "lastAutoBillingAt": { "type": "string", "maxLength": 40 },
+        "lastAutoBillingCreated": { "type": "number" },
+        "ownerAvatarUpdatedAt": { "type": "string", "maxLength": 40 },
+        "agreementUpdatedAt": { "type": "string", "maxLength": 40 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -35,6 +76,70 @@
         "updatedAt"
       ]
     },
+    "TenantMember": {
+      "title": "TenantMember",
+      "description": "Trusted active shopkeeper access record managed exclusively by Admin/Owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "authUid",
+        "tenantId",
+        "shopId",
+        "email",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TenantApplication": {
+      "title": "TenantApplication",
+      "description": "Google-verified shopkeeper application awaiting admin review.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "applicantUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "businessName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "nid": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 200 },
+        "agreedToTerms": { "type": "boolean" },
+        "agreedAt": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "createdAtStr": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "applicantUid",
+        "email",
+        "name",
+        "businessName",
+        "phone",
+        "nid",
+        "address",
+        "agreedToTerms",
+        "agreedAt",
+        "status",
+        "tenantId",
+        "createdAtStr",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
     "Shop": {
       "title": "Shop",
       "description": "A rentable market shop synced under the owner's market.",
@@ -49,6 +154,7 @@
         "defaultServiceCharge": { "type": "number" },
         "status": { "type": "string", "enum": ["occupied", "vacant"] },
         "tenantId": { "type": "string", "maxLength": 128 },
+        "tenantAuthUid": { "type": "string", "maxLength": 128 },
         "createdAtStr": { "type": "string", "maxLength": 32 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -80,12 +186,19 @@
         "nid": { "type": "string", "maxLength": 40 },
         "address": { "type": "string", "maxLength": 200 },
         "shopId": { "type": "string", "maxLength": 128 },
+        "authUid": { "type": "string", "maxLength": 128 },
+        "googleEmail": { "type": "string", "maxLength": 160 },
         "advancePaid": { "type": "number" },
         "moveInDate": { "type": "string", "maxLength": 32 },
         "hasPassword": { "type": "boolean" },
         "isActive": { "type": "boolean" },
         "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
         "agreedToTerms": { "type": "boolean" },
+        "agreedAt": { "type": "string", "maxLength": 32 },
+        "reviewedAt": { "type": "string", "maxLength": 32 },
+        "profileUpdatedAt": { "type": "string", "maxLength": 40 },
+        "avatarUpdatedAt": { "type": "string", "maxLength": 40 },
+        "emailPrefsUpdatedAt": { "type": "string", "maxLength": 40 },
         "createdAtStr": { "type": "string", "maxLength": 32 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -117,6 +230,7 @@
         "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "shopId": { "type": "string", "minLength": 1, "maxLength": 128 },
         "tenantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tenantAuthUid": { "type": "string", "maxLength": 128 },
         "month": { "type": "string", "minLength": 7, "maxLength": 10 },
         "baseRent": { "type": "number" },
         "electricityBill": { "type": "number" },
@@ -155,9 +269,10 @@
       "properties": {
         "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "receiptNo": { "type": "string", "maxLength": 40 },
-        "invoiceId": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "shopId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "shopId": { "type": "string", "maxLength": 128 },
         "tenantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tenantAuthUid": { "type": "string", "maxLength": 128 },
         "month": { "type": "string", "minLength": 7, "maxLength": 10 },
         "amount": { "type": "number" },
         "method": { "type": "string", "enum": ["cash", "bkash", "nagad", "rocket", "bank"] },
@@ -166,6 +281,8 @@
         "status": { "type": "string", "enum": ["approved", "pending", "rejected"] },
         "submittedBy": { "type": "string", "enum": ["admin", "tenant"] },
         "paidAt": { "type": "string", "maxLength": 40 },
+        "reviewedAt": { "type": "string", "maxLength": 40 },
+        "reviewedBy": { "type": "string", "maxLength": 100 },
         "rejectReason": { "type": "string", "maxLength": 200 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -213,6 +330,7 @@
         "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "shopId": { "type": "string", "maxLength": 128 },
         "tenantId": { "type": "string", "maxLength": 128 },
+        "tenantAuthUid": { "type": "string", "maxLength": 128 },
         "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
         "description": { "type": "string", "maxLength": 2000 },
         "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
@@ -282,16 +400,58 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Bounded avatar or payment QR image stored separately from high-frequency records.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["ownerAvatar", "tenantAvatar", "bkashQr", "nagadQr"] },
+        "tenantAuthUid": { "type": "string", "maxLength": 128 },
+        "dataUrl": { "type": "string", "maxLength": 350000 },
+        "updatedAtStr": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "kind", "tenantAuthUid", "dataUrl", "updatedAtStr", "updatedAt"]
+    },
+    "EmailPrefs": {
+      "title": "EmailPrefs",
+      "description": "Private user email notification preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "enabled": { "type": "boolean" },
+        "mode": { "type": "string", "enum": ["all", "selected"] },
+        "selected": { "type": "array" },
+        "updatedAtStr": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "authUid", "email", "enabled", "mode", "selected", "updatedAtStr", "updatedAt"]
     }
   },
   "firestore": {
+    "/publicConfig/{docId}": {
+      "schema": { "$ref": "#/entities/PublicMarketConfig" },
+      "description": "Public non-PII market pointer and display configuration."
+    },
     "/markets/{ownerId}": {
       "schema": { "$ref": "#/entities/Market" },
-      "description": "Root market settings document scoped strictly to its verified owner."
+      "description": "Root market settings document scoped strictly to its verified owner/admin."
+    },
+    "/markets/{ownerId}/tenantMembers/{memberUid}": {
+      "schema": { "$ref": "#/entities/TenantMember" },
+      "description": "Trusted active shopkeeper membership docs for RBAC rules."
+    },
+    "/markets/{ownerId}/applications/{applicantUid}": {
+      "schema": { "$ref": "#/entities/TenantApplication" },
+      "description": "Pending/reviewed shopkeeper applications tied to verified Google UID."
     },
     "/markets/{ownerId}/shops/{shopId}": {
       "schema": { "$ref": "#/entities/Shop" },
-      "description": "Shop inventory records owned by the market owner."
+      "description": "Shop inventory records owned by the market owner and readable by the assigned tenant."
     },
     "/markets/{ownerId}/tenants/{tenantId}": {
       "schema": { "$ref": "#/entities/Tenant" },
@@ -299,23 +459,35 @@
     },
     "/markets/{ownerId}/invoices/{invoiceId}": {
       "schema": { "$ref": "#/entities/Invoice" },
-      "description": "Monthly rent invoices owned by the market owner."
+      "description": "Monthly rent invoices owned by the market owner and readable by the billed tenant."
     },
     "/markets/{ownerId}/payments/{paymentId}": {
       "schema": { "$ref": "#/entities/Payment" },
-      "description": "Rent payment and receipt records owned by the market owner."
+      "description": "Rent payment and receipt records; tenants can only submit pending payments for themselves."
     },
     "/markets/{ownerId}/notices/{noticeId}": {
       "schema": { "$ref": "#/entities/Notice" },
-      "description": "Market notices owned by the market owner."
+      "description": "Market notices readable by active members."
     },
     "/markets/{ownerId}/complaints/{complaintId}": {
       "schema": { "$ref": "#/entities/Complaint" },
-      "description": "Tenant complaints and owner replies."
+      "description": "Tenant complaints and owner replies scoped to the submitting tenant."
     },
     "/markets/{ownerId}/config/{configId}": {
       "schema": { "$ref": "#/entities/AgreementConfig" },
       "description": "Customizable agreement and pledge text document."
+    },
+    "/markets/{ownerId}/paymentConfig/{docId}": {
+      "schema": { "$ref": "#/entities/PaymentConfig" },
+      "description": "Active-member-only bKash and Nagad receiving numbers."
+    },
+    "/markets/{ownerId}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Separate image assets (avatars and bKash/Nagad QR images)."
+    },
+    "/markets/{ownerId}/emailPrefs/{prefId}": {
+      "schema": { "$ref": "#/entities/EmailPrefs" },
+      "description": "Private email notification preferences per verified user."
     }
   }
 }

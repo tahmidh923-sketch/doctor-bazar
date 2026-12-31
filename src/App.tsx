@@ -10,7 +10,10 @@ import type {
   SafeUser,
   TenantDashboardPayload,
 } from './types/domain';
-import { apiFetch } from './utils/api';
+import { signOut } from 'firebase/auth';
+import { auth } from './firebase';
+import { resolveFirebaseAuthStatus } from './services/firebaseBackend';
+import { apiFetch, setApiBackendMode } from './utils/api';
 import {
   clearOfflineSnapshot,
   isOfflineLikeError,
@@ -393,7 +396,22 @@ export default function App() {
       }
 
       try {
-        const status = await apiFetch<OfflineAuthStatus>('/api/auth/status');
+        if (typeof auth.authStateReady === 'function') {
+          await auth.authStateReady().catch(() => {});
+        }
+
+        const fbUser = auth.currentUser;
+        let status: OfflineAuthStatus;
+        let resolvedToken: string | null = null;
+
+        if (fbUser && fbUser.emailVerified) {
+          setApiBackendMode('firebase');
+          status = await resolveFirebaseAuthStatus();
+          resolvedToken = status.user ? 'firebase' : null;
+        } else {
+          status = await apiFetch<OfflineAuthStatus>('/api/auth/status');
+        }
+
         const edits = loadPersistentEdits();
         const mergedSettings = applyPersistentEditsToSettings(
           {
@@ -423,8 +441,8 @@ export default function App() {
 
         if (status.user) {
           setUser(status.user);
-          setToken(null);
-          await loadDashboard(null, status.user, mergedStatus);
+          setToken(resolvedToken);
+          await loadDashboard(resolvedToken, status.user, mergedStatus);
         } else {
           // Only drop cached session snapshot when the server explicitly reports no active session.
           // Persistent edits (bk_persistent_edits_v1) stay intact so saved text never reverts!
@@ -472,6 +490,9 @@ export default function App() {
 
   const handleAuthenticated = useCallback(
     async (newToken: string, newUser: SafeUser) => {
+      if (newToken === 'firebase') {
+        setApiBackendMode('firebase');
+      }
       const nextStatus: OfflineAuthStatus = {
         setupRequired: false,
         marketName: newUser.marketName || authStatus?.marketName || 'ডাক্তার বাজার',
@@ -552,6 +573,13 @@ export default function App() {
       await apiFetch('/api/auth/logout', { method: 'POST', token });
     } catch {
       // Ignore network errors on sign-out
+    }
+    try {
+      if (auth.currentUser) {
+        await signOut(auth);
+      }
+    } catch {
+      // Ignore sign-out errors
     }
     clearOfflineSnapshot();
     setToken(null);

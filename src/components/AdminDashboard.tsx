@@ -33,7 +33,7 @@ import type {
   Shop,
   Tenant,
 } from '../types/domain';
-import { apiFetch } from '../utils/api';
+import { apiFetch, isFirebaseApiMode } from '../utils/api';
 import {
   computeDashboardSummary,
   computeDefaultDueDate,
@@ -256,6 +256,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
   // server restart/reset never wipes saved shops or shopkeepers.
   useEffect(() => {
     if (!cloudUserUid) return;
+    if (isFirebaseApiMode() || tokenRef.current === 'firebase') return;
     if (cloudHydratedUidRef.current === cloudUserUid) return;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
 
@@ -302,6 +303,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
 
   useEffect(() => {
     if (!cloudUserUid) return;
+    if (isFirebaseApiMode() || tokenRef.current === 'firebase') return;
     if (cloudHydratedUidRef.current !== cloudUserUid) return;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     if (!lastCloudFingerprintRef.current) {
@@ -548,7 +550,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
       method: 'DELETE',
       token,
     });
-    if (cloudUserUid) {
+    if (cloudUserUid && !isFirebaseApiMode() && token !== 'firebase') {
       void deleteCloudEntity(cloudUserUid, 'shops', shopId).catch(() => {});
     }
     immediateSyncRef.current = true;
@@ -561,7 +563,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
       method: 'DELETE',
       token,
     });
-    if (cloudUserUid) {
+    if (cloudUserUid && !isFirebaseApiMode() && token !== 'firebase') {
       void deleteCloudEntity(cloudUserUid, 'tenants', tenantId).catch(() => {});
     }
     immediateSyncRef.current = true;
@@ -703,7 +705,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
   async function handleDeleteNotice(id: string) {
     try {
       await apiFetch(`/api/admin/notices/${id}`, { method: 'DELETE', token });
-      if (cloudUserUid) {
+      if (cloudUserUid && !isFirebaseApiMode() && token !== 'firebase') {
         void deleteCloudEntity(cloudUserUid, 'notices', id).catch(() => {});
       }
       immediateSyncRef.current = true;
@@ -800,10 +802,10 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
               src={data.settings.ownerAvatar || '/owner-avatar.jpg'}
               alt={data.settings.ownerName || user.name}
               referrerPolicy="no-referrer"
-              className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-[#E8DEC9]"
+              className="avatar-side-glow h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-[#E8DEC9]"
             />
             <div className="min-w-0">
-              <div className="truncate text-sm font-semibold text-[#2B1B1C]">
+              <div className="profile-name-glow truncate pr-0.5 text-sm font-bold">
                 {data.settings.ownerName || user.name}
               </div>
               <div className="mt-0.5 font-mono text-xs text-[#78645B] tabular-nums">
@@ -911,10 +913,10 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
                   src={data.settings.ownerAvatar || '/owner-avatar.jpg'}
                   alt={data.settings.ownerName || user.name}
                   referrerPolicy="no-referrer"
-                  className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-[#E8DEC9]"
+                  className="avatar-side-glow h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-[#E8DEC9]"
                 />
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold text-[#2B1B1C]">
+                  <div className="profile-name-glow truncate pr-0.5 text-sm font-bold">
                     {data.settings.ownerName || user.name}
                   </div>
                   <div className="mt-0.5 font-mono text-xs text-[#78645B] tabular-nums">
@@ -1017,7 +1019,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
                 type="button"
                 onClick={() => setTab('settings')}
                 aria-label="প্রোফাইল ও সেটিংস"
-                className="shrink-0 overflow-hidden rounded-full ring-2 ring-white/40 transition-opacity hover:opacity-90 lg:hidden"
+                className="avatar-side-glow shrink-0 overflow-hidden rounded-full ring-2 ring-white/40 transition-opacity hover:opacity-90 lg:hidden"
               >
                 <img
                   src={data.settings.ownerAvatar || '/owner-avatar.jpg'}
@@ -1366,7 +1368,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
                                 <div className="font-semibold text-[#2B1B1C]">
                                   {inv.shopCode} · {inv.shopName}
                                 </div>
-                                <div className="mt-0.5 text-sm text-[#4E3A32]">{inv.tenantName}</div>
+                                <div className="profile-name-glow mt-0.5 text-sm font-semibold">{inv.tenantName}</div>
                                 <div className="font-mono text-xs text-[#78645B] tabular-nums">
                                   {toBanglaDigits(inv.tenantPhone)}
                                 </div>
@@ -1476,7 +1478,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
                                 <div className="text-xs text-[#78645B]">{inv.shopName}</div>
                               </td>
                               <td className="px-4 py-3">
-                                <div className="text-[#2B1B1C]">{inv.tenantName}</div>
+                                <div className="profile-name-glow font-semibold">{inv.tenantName}</div>
                                 <div className="font-mono text-xs text-[#78645B] tabular-nums">
                                   {toBanglaDigits(inv.tenantPhone)}
                                 </div>
@@ -1735,7 +1737,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
 
                           {tenant ? (
                             <div className="flex items-center gap-2.5 rounded-lg bg-[#FAF4EA] p-2.5">
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-[#E8DEC9]">
+                              <div className="avatar-side-glow flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-[#E8DEC9]">
                                 {tenant.avatarUrl ? (
                                   <img
                                     src={tenant.avatarUrl}
@@ -1748,7 +1750,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
                                 )}
                               </div>
                               <div className="min-w-0 flex-1">
-                                <div className="truncate text-sm font-medium text-[#2B1B1C]">
+                                <div className="profile-name-glow truncate pr-0.5 text-sm font-bold">
                                   {tenant.name}
                                 </div>
                                 <div className="font-mono text-xs text-[#6D5B54] tabular-nums">
@@ -1858,7 +1860,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
                               <td className="px-4 py-3.5">
                                 {tenant ? (
                                   <div className="flex items-center gap-2.5">
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F3EADD] ring-1 ring-[#E8DEC9]">
+                                    <div className="avatar-side-glow flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F3EADD] ring-1 ring-[#E8DEC9]">
                                       {tenant.avatarUrl ? (
                                         <img
                                           src={tenant.avatarUrl}
@@ -1871,7 +1873,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
                                       )}
                                     </div>
                                     <div className="min-w-0">
-                                      <div className="font-medium text-[#2B1B1C]">{tenant.name}</div>
+                                      <div className="profile-name-glow font-bold">{tenant.name}</div>
                                       <div className="font-mono text-xs text-[#6D5B54] tabular-nums">
                                         {toBanglaDigits(tenant.phone)}
                                       </div>
@@ -2058,7 +2060,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
                                   className="group text-left"
                                 >
                                   <div className="inline-flex items-center gap-1.5 font-medium text-[#2B1B1C] group-hover:text-[#7D1D23]">
-                                    <span>{inv.shopCode} · {inv.tenantName}</span>
+                                    <span>{inv.shopCode} · <span className="profile-name-glow font-bold">{inv.tenantName}</span></span>
                                     <Pencil className="h-3 w-3 text-[#9E8B7F] group-hover:text-[#7D1D23]" />
                                   </div>
                                   <div className="text-xs text-[#78645B]">{inv.shopName}</div>
@@ -2066,7 +2068,7 @@ export function AdminDashboard({ token, user, data, onRefresh, onLogout }: Admin
                               ) : (
                                 <>
                                   <div className="font-medium text-[#2B1B1C]">
-                                    {inv.shopCode} · {inv.tenantName}
+                                    {inv.shopCode} · <span className="profile-name-glow font-bold">{inv.tenantName}</span>
                                   </div>
                                   <div className="text-xs text-[#78645B]">{inv.shopName}</div>
                                 </>

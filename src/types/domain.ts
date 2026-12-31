@@ -17,6 +17,8 @@ export interface SafeUser {
   role: UserRole;
   name: string;
   phone: string;
+  email?: string;
+  authUid?: string;
   tenantId?: string;
   shopId?: string;
   marketName?: string;
@@ -92,6 +94,7 @@ export interface Shop {
   defaultServiceCharge: number;
   status: ShopStatus;
   tenantId: string | null;
+  tenantAuthUid?: string;
   createdAt: string;
 }
 
@@ -104,6 +107,8 @@ export interface Tenant {
   address: string;
   avatarUrl?: string;
   shopId: string | null;
+  authUid?: string;
+  googleEmail?: string;
   advancePaid: number;
   moveInDate: string;
   hasPassword: boolean;
@@ -123,6 +128,7 @@ export interface Invoice {
   id: string;
   shopId: string;
   tenantId: string;
+  tenantAuthUid?: string;
   month: string; // YYYY-MM
   baseRent: number;
   electricityBill: number;
@@ -141,6 +147,7 @@ export interface Payment {
   invoiceId: string;
   shopId: string;
   tenantId: string;
+  tenantAuthUid?: string;
   month: string; // YYYY-MM
   amount: number;
   method: PaymentMethod;
@@ -167,6 +174,7 @@ export interface Complaint {
   id: string;
   shopId: string;
   tenantId: string;
+  tenantAuthUid?: string;
   subject: string;
   description: string;
   status: ComplaintStatus;

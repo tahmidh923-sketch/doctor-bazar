@@ -76,7 +76,7 @@ export function PendingTenantsCard({
             <div key={t.id} className="flex flex-col gap-3 py-3.5 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-[#2B1B1C]">{t.name}</span>
+                  <span className="profile-name-glow font-bold">{t.name}</span>
                   {t.businessName ? (
                     <span className="inline-flex items-center gap-1 rounded-md bg-[#F3EADD] px-2 py-0.5 text-xs font-medium text-[#4E3A32]">
                       <Store className="h-3 w-3" />
