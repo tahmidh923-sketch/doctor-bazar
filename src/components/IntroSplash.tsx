@@ -7,13 +7,13 @@ interface IntroSplashProps {
   marketName?: string;
 }
 
-const DESKTOP_DURATION_MS = 5200;
-const MOBILE_DURATION_MS = 4600;
+const DESKTOP_DURATION_MS = 6000;
+const MOBILE_DURATION_MS = 5600;
 
 const OUTER_ARCH_PATH =
-  'M 22 318 L 22 152 C 22 86, 80 42, 160 12 C 240 42, 298 86, 298 152 L 298 318 Z';
+  'M 16 322 L 16 148 C 16 78, 78 36, 160 10 C 242 36, 304 78, 304 148 L 304 322 Z';
 const INNER_ARCH_PATH =
-  'M 38 304 L 38 156 C 38 97, 89 58, 160 32 C 231 58, 282 97, 282 156 L 282 304 Z';
+  'M 30 310 L 30 152 C 30 90, 86 52, 160 28 C 234 52, 290 90, 290 152 L 290 310 Z';
 
 export function IntroSplash({ ready, marketName = 'ডাক্তার বাজার' }: IntroSplashProps) {
   const [dismissed, setDismissed] = useState(false);
@@ -21,13 +21,7 @@ export function IntroSplash({ ready, marketName = 'ডাক্তার বা�
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 640 : false,
   );
-  const [archLengths, setArchLengths] = useState<{ outer: number; inner: number }>({
-    outer: 1020,
-    inner: 900,
-  });
 
-  const outerPathRef = useRef<SVGPathElement | null>(null);
-  const innerPathRef = useRef<SVGPathElement | null>(null);
   const readyRef = useRef(ready);
   const fadingRef = useRef(false);
   const dismissTimerRef = useRef<number | null>(null);
@@ -47,19 +41,6 @@ export function IntroSplash({ ready, marketName = 'ডাক্তার বা�
     syncViewport();
     window.addEventListener('resize', syncViewport);
     return () => window.removeEventListener('resize', syncViewport);
-  }, []);
-
-  // Measure real SVG path lengths so the arch draw completes accurately on every browser
-  useEffect(() => {
-    try {
-      const outer = outerPathRef.current?.getTotalLength();
-      const inner = innerPathRef.current?.getTotalLength();
-      if (outer && inner && Number.isFinite(outer) && Number.isFinite(inner)) {
-        setArchLengths({ outer: Math.ceil(outer), inner: Math.ceil(inner) });
-      }
-    } catch {
-      // Fallback lengths remain valid
-    }
   }, []);
 
   // Auto-dismiss cleanly once the animation completes AND the app reports ready
@@ -109,149 +90,153 @@ export function IntroSplash({ ready, marketName = 'ডাক্তার বা�
         fadingOut ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
-      {/* Rich emerald depth + ambient golden bloom */}
+      {/* Rich emerald depth + ambient pulsing golden bloom */}
       <div className="intro-backdrop-radial pointer-events-none absolute inset-0" />
       <div
         aria-hidden="true"
-        className="intro-splash-halo intro-halo-animate pointer-events-none absolute top-[40%] left-1/2 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-[640px] sm:w-[640px]"
+        className="intro-splash-halo intro-halo-animate pointer-events-none absolute top-[41%] left-1/2 h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-[680px] sm:w-[680px]"
       />
-      {/* Rotating soft golden rays behind the center logo */}
+      {/* Bright rotating golden sunburst rays behind the center logo */}
       <div
         aria-hidden="true"
-        className="intro-golden-rays pointer-events-none absolute top-[40%] left-1/2 h-[400px] w-[400px] sm:h-[580px] sm:w-[580px]"
+        className="intro-golden-rays pointer-events-none absolute top-[41%] left-1/2 h-[430px] w-[430px] sm:h-[620px] sm:w-[620px]"
       />
 
-      <div className="relative flex w-full max-w-[340px] flex-col items-center sm:max-w-[400px]">
-        {/* Large centered Mihrab Arch + Rotating Golden Light + Growing Logo Stage */}
-        <div className="relative flex h-[252px] w-[240px] items-center justify-center sm:h-[312px] sm:w-[298px]">
+      <div className="relative flex w-full max-w-[350px] flex-col items-center sm:max-w-[430px]">
+        {/* Large centered Mihrab Arch + Orbiting Golden Orbs + Growing Logo Stage */}
+        <div className="relative flex h-[270px] w-[256px] items-center justify-center sm:h-[354px] sm:w-[340px]">
           {/* Warm pulsing emerald-gold core glow right behind the logo */}
           <div
             aria-hidden="true"
-            className="intro-arch-inner-glow intro-arch-glow-animate pointer-events-none absolute top-[57%] left-1/2 h-[214px] w-[214px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-[268px] sm:w-[268px]"
+            className="intro-arch-inner-glow intro-arch-glow-animate pointer-events-none absolute top-[55%] left-1/2 h-[228px] w-[228px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-[304px] sm:w-[304px]"
           />
 
-          {/* Orbiting dashed golden halo ring framing the outer arch */}
+          {/* Orbiting golden ring with TWO bright glowing orbs circling the arch */}
           <div
             aria-hidden="true"
-            className="intro-orbit-ring pointer-events-none absolute top-[54%] left-1/2 h-[260px] w-[260px] rounded-full sm:h-[324px] sm:w-[324px]"
+            className="intro-orbit-ring pointer-events-none absolute top-[52%] left-1/2 h-[272px] w-[272px] rounded-full sm:h-[356px] sm:w-[356px]"
+          >
+            <span className="intro-orbit-orb intro-orbit-orb-top" />
+            <span className="intro-orbit-orb intro-orbit-orb-bottom" />
+          </div>
+
+          {/* Counter-rotating inner dashed golden halo ring */}
+          <div
+            aria-hidden="true"
+            className="intro-orbit-ring-reverse pointer-events-none absolute top-[52%] left-1/2 h-[238px] w-[238px] rounded-full sm:h-[314px] sm:w-[314px]"
           />
 
-          {/* Double Mihrab Arch SVG with self-drawing lines + looping golden light comet */}
+          {/* Double Mihrab Arch SVG with self-drawing lines + continuous bright golden comet */}
           <svg
-            viewBox="0 0 320 336"
+            viewBox="0 0 320 340"
             className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
             aria-hidden="true"
           >
             <defs>
               <linearGradient id="mihrabGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FFF5C4" />
+                <stop offset="0%" stopColor="#FFFBEB" />
                 <stop offset="48%" stopColor="#D4A64A" />
-                <stop offset="100%" stopColor="#F8D980" />
+                <stop offset="100%" stopColor="#FDE047" />
               </linearGradient>
               <linearGradient id="mihrabComet" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.18" />
-                <stop offset="60%" stopColor="#FFF7D6" stopOpacity="0.95" />
+                <stop offset="0%" stopColor="#FDE047" stopOpacity="0.1" />
+                <stop offset="55%" stopColor="#FEF08A" stopOpacity="0.95" />
                 <stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
               </linearGradient>
             </defs>
 
-            {/* Decorative glowing crest star at the apex & flanking sparkles */}
+            {/* Glowing crest star at the apex & flanking sparkles */}
             <path
-              d="M160 -6 L163.8 2.8 L172 6 L163.8 9.2 L160 18 L156.2 9.2 L148 6 L156.2 2.8 Z"
-              fill="#FDE68A"
+              d="M160 -8 L164.5 2.5 L174 6 L164.5 9.5 L160 20 L155.5 9.5 L146 6 L155.5 2.5 Z"
+              fill="#FEF08A"
               className="intro-star-apex"
             />
-            <circle cx="8" cy="122" r="3.6" fill="#FDE68A" className="intro-star-side-a" />
-            <circle cx="312" cy="128" r="3.2" fill="#99F6E4" className="intro-star-side-b" />
+            <circle cx="4" cy="118" r="4" fill="#FDE68A" className="intro-star-side-a" />
+            <circle cx="316" cy="124" r="3.6" fill="#99F6E4" className="intro-star-side-b" />
 
-            {/* Soft golden underlay glow (GPU-friendly, no heavy SVG blur filter on phones) */}
+            {/* Soft golden underlay glow (GPU-friendly, zero blur filter lag on phones) */}
             <path
               d={OUTER_ARCH_PATH}
+              pathLength={100}
               fill="none"
-              stroke="#F8D980"
-              strokeOpacity="0.28"
-              strokeWidth="8.5"
+              stroke="#FCD34D"
+              strokeOpacity="0.34"
+              strokeWidth="10"
               strokeLinecap="round"
               strokeLinejoin="round"
               className="intro-arch-outer-draw"
-              style={{
-                strokeDasharray: archLengths.outer,
-                strokeDashoffset: archLengths.outer,
-              }}
+              strokeDasharray="100"
+              strokeDashoffset="100"
             />
 
             {/* Main outer golden arch line drawing itself */}
             <path
-              ref={outerPathRef}
               d={OUTER_ARCH_PATH}
+              pathLength={100}
               fill="none"
               stroke="url(#mihrabGold)"
-              strokeWidth="4"
+              strokeWidth="4.4"
               strokeLinecap="round"
               strokeLinejoin="round"
               className="intro-arch-outer-draw"
-              style={{
-                strokeDasharray: archLengths.outer,
-                strokeDashoffset: archLengths.outer,
-              }}
+              strokeDasharray="100"
+              strokeDashoffset="100"
             />
 
             {/* Inner golden arch line drawing itself */}
             <path
-              ref={innerPathRef}
               d={INNER_ARCH_PATH}
+              pathLength={100}
               fill="none"
-              stroke="#F3D382"
-              strokeOpacity="0.9"
-              strokeWidth="2"
+              stroke="#FDE68A"
+              strokeOpacity="0.92"
+              strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
               className="intro-arch-inner-draw"
-              style={{
-                strokeDasharray: archLengths.inner,
-                strokeDashoffset: archLengths.inner,
-              }}
+              strokeDasharray="100"
+              strokeDashoffset="100"
             />
 
-            {/* Continuous traveling golden light comet racing around the drawn arch */}
+            {/* Continuous traveling golden comet racing around the drawn outer arch */}
             <path
               d={OUTER_ARCH_PATH}
               pathLength={100}
               fill="none"
               stroke="url(#mihrabComet)"
-              strokeWidth="5"
+              strokeWidth="6"
               strokeLinecap="round"
               strokeLinejoin="round"
               className="intro-arch-comet"
-              style={{
-                strokeDasharray: '18 82',
-                strokeDashoffset: 0,
-              }}
+              strokeDasharray="22 78"
+              strokeDashoffset="0"
             />
           </svg>
 
-          {/* Large centered logo: gradually grows in, keeps breathing gently, ringed by spinning gold light + diagonal sheen */}
-          <div className="intro-logo-stage relative mt-10 flex flex-col items-center sm:mt-12">
-            <div className="intro-logo-bezel relative flex h-[142px] w-[142px] items-center justify-center overflow-hidden rounded-[28px] p-[3.5px] shadow-[0_0_44px_-4px_rgba(248,217,128,0.52),0_18px_36px_-10px_rgba(0,0,0,0.62)] sm:h-[178px] sm:w-[178px] sm:rounded-[32px]">
-              {/* Spinning liquid-gold rim light */}
+          {/* BIG centered logo: grows smoothly from small -> large, keeps breathing gently, ringed by vivid spinning gold light + bright sweeping sheen OVER the logo face */}
+          <div className="intro-logo-stage relative mt-11 flex flex-col items-center sm:mt-14">
+            <div className="intro-logo-bezel relative flex h-[162px] w-[162px] items-center justify-center overflow-hidden rounded-[32px] p-[5px] shadow-[0_0_54px_-2px_rgba(253,224,71,0.62),0_20px_42px_-10px_rgba(0,0,0,0.65)] sm:h-[216px] sm:w-[216px] sm:rounded-[38px]">
+              {/* Bright spinning liquid-gold rim light circling the logo */}
               <div aria-hidden="true" className="intro-logo-ring-spin pointer-events-none" />
 
-              {/* Crisp emerald inner frame holding the large logo + sweeping sheen */}
-              <div className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden rounded-[26.5px] bg-[#003E33] p-1.5 sm:rounded-[30.5px]">
-                <AppLogo className="h-full w-full rounded-[22px] sm:rounded-[25px]" />
-                {/* Diagonal golden light beam sweeping continuously over the logo face */}
+              {/* Inner emerald frame holding the large logo + moving golden sheen & shimmer overlay */}
+              <div className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden rounded-[27px] bg-[#003E33] p-1.5 sm:rounded-[33px]">
+                <AppLogo className="h-full w-full rounded-[22px] sm:rounded-[28px]" />
+                {/* Soft rotating golden aura overlaid right across the logo */}
+                <div aria-hidden="true" className="intro-logo-overlay-spin pointer-events-none" />
+                {/* Bright diagonal golden light beam sweeping continuously across the logo face */}
                 <div aria-hidden="true" className="intro-logo-sheen pointer-events-none" />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Brand name appears AFTER the arch draws and logo grows in */}
-        <div className="intro-brand-rise mt-2 flex flex-col items-center sm:mt-3">
-          <p className="intro-title-shimmer font-display text-[30px] font-bold leading-tight tracking-tight sm:text-[36px]">
+        {/* Brand name appears CLEARLY AFTER the arch draws and logo grows big */}
+        <div className="intro-brand-rise mt-2.5 flex flex-col items-center sm:mt-3.5">
+          <p className="intro-title-shimmer font-display text-[31px] font-bold leading-tight tracking-tight sm:text-[38px]">
             {marketName}
           </p>
-          <p className="mt-0.5 text-[12px] font-semibold tracking-[0.2em] text-[#F3D382] uppercase sm:text-sm">
+          <p className="mt-0.5 text-[12px] font-semibold tracking-[0.22em] text-[#F3D382] uppercase sm:text-sm">
             Shop Rent
           </p>
           <div
@@ -261,7 +246,7 @@ export function IntroSplash({ ready, marketName = 'ডাক্তার বা�
         </div>
 
         <div className="intro-greet-rise mt-3 flex w-full flex-col items-center gap-2 sm:mt-4 sm:gap-2.5">
-          <h1 className="text-[18px] font-bold text-[#FDE68A] drop-shadow-[0_0_12px_rgba(253,230,138,0.32)] sm:text-xl">
+          <h1 className="text-[18px] font-bold text-[#FDE68A] drop-shadow-[0_0_12px_rgba(253,230,138,0.34)] sm:text-xl">
             আসসালামু আলাইকুম
           </h1>
           <p className="text-[12px] font-medium text-[#CCFBF1]/95 sm:text-xs">
@@ -280,11 +265,7 @@ export function IntroSplash({ ready, marketName = 'ডাক্তার বা�
           <div className="mt-1 h-1.5 w-44 overflow-hidden rounded-full bg-white/15 sm:mt-1.5 sm:w-48">
             <div
               className="intro-progress-bar h-full w-full origin-left rounded-full bg-gradient-to-r from-[#C8963E] via-[#F6D379] to-[#FFF0B8]"
-              style={
-                {
-                  '--intro-total': `${totalDurationMs}ms`,
-                } as React.CSSProperties
-              }
+              style={{ animationDuration: `${totalDurationMs}ms` }}
             />
           </div>
         </div>
