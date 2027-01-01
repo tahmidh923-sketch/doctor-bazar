@@ -965,10 +965,6 @@ html.dark .hero-showcase-bg {
 }
 
 @keyframes introArchStrokeDraw {
-  0% {
-    stroke-dashoffset: var(--arch-len, 640);
-    opacity: 0.4;
-  }
   12% {
     opacity: 1;
   }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { isFirebaseApiMode } from '../utils/api';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -68,23 +69,25 @@ export function usePWAInstall() {
     }
 
     let cancelled = false;
-    fetch('/api/app/download-info', { cache: 'no-store' })
-      .then((r) => {
-        const ct = r.headers.get('content-type') || '';
-        return r.ok && ct.includes('application/json') ? r.json() : null;
-      })
-      .then((data: Partial<AppDownloadInfo> | null) => {
-        if (cancelled || !data) return;
-        setDownloadInfo({
-          hasApk: Boolean(data.hasApk),
-          filename: typeof data.filename === 'string' ? data.filename : null,
-          sizeBytes: typeof data.sizeBytes === 'number' ? data.sizeBytes : null,
-          downloadUrl: typeof data.downloadUrl === 'string' ? data.downloadUrl : '/download',
+    if (!isFirebaseApiMode()) {
+      fetch('/api/app/download-info', { cache: 'no-store' })
+        .then((r) => {
+          const ct = r.headers.get('content-type') || '';
+          return r.ok && ct.includes('application/json') ? r.json() : null;
+        })
+        .then((data: Partial<AppDownloadInfo> | null) => {
+          if (cancelled || !data) return;
+          setDownloadInfo({
+            hasApk: Boolean(data.hasApk),
+            filename: typeof data.filename === 'string' ? data.filename : null,
+            sizeBytes: typeof data.sizeBytes === 'number' ? data.sizeBytes : null,
+            downloadUrl: typeof data.downloadUrl === 'string' ? data.downloadUrl : '/download',
+          });
+        })
+        .catch(() => {
+          // Keep default PWA install behavior if info endpoint is unreachable
         });
-      })
-      .catch(() => {
-        // Keep default PWA install behavior if info endpoint is unreachable
-      });
+    }
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
