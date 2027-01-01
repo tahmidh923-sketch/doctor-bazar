@@ -9,6 +9,7 @@ import {
   isAdminEmail,
   isMonthKey,
   isValidMediaDataUrl,
+  isValidPaymentQrDataUrl,
   normalizeEmail,
   parseApiUrl,
   phoneToAuthEmail,
@@ -77,6 +78,17 @@ test('isValidMediaDataUrl accepts safe image formats and rejects SVG/script payl
   assert.equal(isValidMediaDataUrl('data:image/svg+xml;base64,PHN2Zz4=', 500), false);
   assert.equal(isValidMediaDataUrl('javascript:alert(1)', 500), false);
   assert.equal(isValidMediaDataUrl('data:image/png;base64,AAAA', 10), false);
+});
+
+test('isValidPaymentQrDataUrl allows empty or valid image data URLs only', () => {
+  assert.equal(isValidPaymentQrDataUrl('', 500), true);
+  assert.equal(isValidPaymentQrDataUrl('data:image/png;base64,iVBORw0KGgo=', 500), true);
+  assert.equal(isValidPaymentQrDataUrl('data:image/jpeg;base64,/9j/4AAQ=', 500), true);
+  assert.equal(isValidPaymentQrDataUrl('data:image/webp;base64,UklGRg==', 500), true);
+  assert.equal(isValidPaymentQrDataUrl('/owner-avatar.jpg', 500), false);
+  assert.equal(isValidPaymentQrDataUrl('data:image/svg+xml;base64,PHN2Zz4=', 500), false);
+  assert.equal(isValidPaymentQrDataUrl('https://example.com/qr.png', 500), false);
+  assert.equal(isValidPaymentQrDataUrl('data:image/png;base64,AAAA', 10), false);
 });
 
 test('parseApiUrl splits pathname, segments, and query parameters', () => {

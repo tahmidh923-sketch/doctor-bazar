@@ -71,6 +71,7 @@ import {
   isAdminEmail,
   isMonthKey,
   isValidMediaDataUrl,
+  isValidPaymentQrDataUrl,
   makeEntityId,
   normalizeEmail,
   parseApiUrl,
@@ -1290,7 +1291,7 @@ export async function handleFirebaseApiRequest<T>(
         };
         await updateDoc(mRef, updates);
 
-        if (typeof body.bkashQr === 'string' && isValidMediaDataUrl(body.bkashQr.trim(), 300_000)) {
+        if (typeof body.bkashQr === 'string' && isValidPaymentQrDataUrl(body.bkashQr.trim(), 300_000)) {
           await setDoc(doc(db, 'markets', marketId, 'media', 'bkashQr'), {
             ownerId: marketId,
             kind: 'bkashQr',
@@ -1300,7 +1301,7 @@ export async function handleFirebaseApiRequest<T>(
             updatedAt: serverTimestamp(),
           });
         }
-        if (typeof body.nagadQr === 'string' && isValidMediaDataUrl(body.nagadQr.trim(), 300_000)) {
+        if (typeof body.nagadQr === 'string' && isValidPaymentQrDataUrl(body.nagadQr.trim(), 300_000)) {
           await setDoc(doc(db, 'markets', marketId, 'media', 'nagadQr'), {
             ownerId: marketId,
             kind: 'nagadQr',
@@ -1322,6 +1323,55 @@ export async function handleFirebaseApiRequest<T>(
         return {
           ok: true,
           settings: mapMarketSettings({ ...current, ...updates, updatedAt: nowIso }, agreement, mediaMap),
+        } as T;
+      }
+
+      if (pathname === '/api/admin/payment-qr' && method === 'POST') {
+        const qrMethod = body.method === 'bkash' ? 'bkash' : body.method === 'nagad' ? 'nagad' : null;
+        if (!qrMethod) {
+          throw new HttpLikeError('সঠিক মাধ্যম নির্বাচন করুন (বিকাশ বা নগদ)।', 400);
+        }
+
+        const raw = typeof body.qrData === 'string' ? body.qrData.trim() : '';
+        if (!isValidPaymentQrDataUrl(raw, 300_000)) {
+          throw new HttpLikeError('সঠিক JPG, PNG অথবা WebP QR ছবি নির্বাচন করুন (সর্বোচ্চ ৩০০ কেবি)।', 400);
+        }
+
+        const qrDocId = qrMethod === 'bkash' ? 'bkashQr' : 'nagadQr';
+        const nowIso = new Date().toISOString();
+        await setDoc(doc(db, 'markets', marketId, 'media', qrDocId), {
+          ownerId: marketId,
+          kind: qrDocId,
+          tenantAuthUid: '',
+          dataUrl: raw,
+          updatedAtStr: nowIso,
+          updatedAt: serverTimestamp(),
+        });
+
+        const [mSnap, payCfgSnap, agreement, mediaSnap] = await Promise.all([
+          getDoc(doc(db, 'markets', marketId)),
+          getDoc(doc(db, 'markets', marketId, 'paymentConfig', 'info')).catch(() => null),
+          loadAgreementFromMarket(marketId),
+          getDocs(query(collection(db, 'markets', marketId, 'media'), limit(50))),
+        ]);
+        const mediaMap = new Map<string, string>();
+        mediaSnap.forEach((d) => {
+          if (typeof d.data().dataUrl === 'string') mediaMap.set(d.id, d.data().dataUrl);
+        });
+        mediaMap.set(qrDocId, raw);
+        const payCfg = payCfgSnap?.exists()
+          ? {
+              bkashNumber: String(payCfgSnap.data().bkashNumber || ''),
+              nagadNumber: String(payCfgSnap.data().nagadNumber || ''),
+            }
+          : undefined;
+        const current = mSnap.exists() ? mSnap.data() : {};
+        return {
+          ok: true,
+          method: qrMethod,
+          qrUrl: raw,
+          updatedAt: nowIso,
+          settings: mapMarketSettings(current, agreement, mediaMap, payCfg),
         } as T;
       }
 

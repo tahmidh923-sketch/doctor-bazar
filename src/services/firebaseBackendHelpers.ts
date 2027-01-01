@@ -68,6 +68,12 @@ export function isValidMediaDataUrl(raw: string, maxLen: number): boolean {
   return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(raw);
 }
 
+export function isValidPaymentQrDataUrl(raw: string, maxLen = 300_000): boolean {
+  if (raw === '') return true;
+  if (raw.length > maxLen) return false;
+  return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(raw);
+}
+
 export function makeEntityId(prefix: string): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return `${prefix}_${crypto.randomUUID().slice(0, 8)}`;
