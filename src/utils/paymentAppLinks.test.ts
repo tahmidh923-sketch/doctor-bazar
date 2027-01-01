@@ -34,6 +34,8 @@ test('getWalletAppLinks returns Android intent, iOS scheme, and desktop store li
   assert.equal(androidBkash.platform, 'android');
   assert.equal(androidBkash.openInNewTab, false);
   assert.ok(androidBkash.primaryHref.startsWith('intent://#Intent;package=com.bKash.customerapp;'));
+  assert.ok(androidBkash.primaryHref.includes('action=android.intent.action.MAIN;'));
+  assert.ok(androidBkash.primaryHref.includes('category=android.intent.category.LAUNCHER;'));
   assert.ok(androidBkash.primaryHref.includes('S.browser_fallback_url='));
   assert.equal(androidBkash.ussdDialHref, 'tel:*247%23');
 

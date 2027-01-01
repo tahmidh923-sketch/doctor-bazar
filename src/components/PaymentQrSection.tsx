@@ -150,15 +150,46 @@ interface QrZoomModalProps {
   number?: string;
 }
 
+function copyTextFallback(text: string): boolean {
+  if (!text || typeof document === 'undefined' || !document.body) return false;
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '0';
+    textarea.style.left = '-9999px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 function copyTextSafely(text: string): Promise<boolean> {
   if (!text) return Promise.resolve(false);
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
     return navigator.clipboard
       .writeText(text)
       .then(() => true)
-      .catch(() => false);
+      .catch(() => copyTextFallback(text));
   }
-  return Promise.resolve(false);
+  return Promise.resolve(copyTextFallback(text));
+}
+
+function copyBeforeAppLaunch(text: string): void {
+  if (!text) return;
+  // Run synchronous fallback first so Android app switching never cancels the copy
+  const copiedSync = copyTextFallback(text);
+  if (!copiedSync && typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    void navigator.clipboard.writeText(text).catch(() => {});
+  }
 }
 
 function QrZoomModal({ open, onClose, method, qrUrl, number }: QrZoomModalProps) {
@@ -183,7 +214,7 @@ function QrZoomModal({ open, onClose, method, qrUrl, number }: QrZoomModalProps)
 
   function handleLaunchApp() {
     if (cleanNumber) {
-      void copyTextSafely(cleanNumber);
+      copyBeforeAppLaunch(cleanNumber);
     }
     setOpeningHint(true);
     window.setTimeout(() => setOpeningHint(false), 4000);
@@ -314,6 +345,7 @@ export function AdminPaymentQrCard({
   const [busyMethod, setBusyMethod] = useState<QrMethod | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<QrMethod | null>(null);
   const [zoomMethod, setZoomMethod] = useState<QrMethod | null>(null);
+  const [copiedMethod, setCopiedMethod] = useState<QrMethod | null>(null);
   const [errorByMethod, setErrorByMethod] = useState<Partial<Record<QrMethod, string>>>({});
   const bkashInputRef = useRef<HTMLInputElement | null>(null);
   const nagadInputRef = useRef<HTMLInputElement | null>(null);
@@ -427,15 +459,69 @@ export function AdminPaymentQrCard({
                     <QrCode className="h-3.5 w-3.5" />
                     <span>{label}</span>
                   </span>
-                  <span className="font-mono text-xs text-[#6D5B54] tabular-nums">
-                    {number
-                      ? isEn
-                        ? number
-                        : toBanglaDigits(number)
-                      : isEn
-                        ? 'No number set'
-                        : 'নাম্বার দেওয়া হয়নি'}
-                  </span>
+                  {number ? (
+                    <div className="flex items-center gap-1.5">
+                      <a
+                        href={getWalletAppLinks(method).primaryHref}
+                        target={getWalletAppLinks(method).openInNewTab ? '_blank' : undefined}
+                        rel={getWalletAppLinks(method).openInNewTab ? 'noopener noreferrer' : undefined}
+                        onClick={() => {
+                          const clean = normalizeWalletNumber(number);
+                          copyBeforeAppLaunch(clean);
+                          onNotify(
+                            isEn
+                              ? `Number copied! Opening ${meta.enLabel}...`
+                              : `নাম্বার কপি হয়েছে! ${meta.shortBn} অ্যাপ খুলছে।`,
+                          );
+                        }}
+                        className={`inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#4E3A32] underline decoration-1 underline-offset-2 tabular-nums transition-opacity hover:opacity-80 ${meta.numberUnderlineClass}`}
+                        title={
+                          isEn
+                            ? `Click to copy & open ${meta.enLabel}`
+                            : `ক্লিক করলে কপি হয়ে ${meta.shortBn} অ্যাপে নিয়ে যাবে`
+                        }
+                        aria-label={
+                          isEn
+                            ? `Open ${meta.enLabel} with number ${normalizeWalletNumber(number) || number}`
+                            : `${toBanglaDigits(normalizeWalletNumber(number) || number)} কপি করে ${meta.shortBn} অ্যাপে যান`
+                        }
+                      >
+                        <span>{isEn ? number : toBanglaDigits(number)}</span>
+                        <ExternalLink className="h-3 w-3 shrink-0 opacity-75" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const clean = normalizeWalletNumber(number);
+                          const ok = await copyTextSafely(clean);
+                          if (ok) {
+                            setCopiedMethod(method);
+                            window.setTimeout(() => {
+                              setCopiedMethod((curr) => (curr === method ? null : curr));
+                            }, 2000);
+                            onNotify(
+                              isEn
+                                ? `${meta.enLabel} number copied.`
+                                : `${meta.shortBn} নাম্বার কপি হয়েছে।`,
+                            );
+                          }
+                        }}
+                        className="inline-flex h-6 w-6 items-center justify-center rounded border border-[#DFD3C1] bg-[#FAF4EA] text-[#3D2A29] transition-colors hover:bg-[#EFE6D8]"
+                        title={isEn ? 'Copy number' : 'নাম্বার কপি করুন'}
+                        aria-label={isEn ? `Copy ${label} number` : `${label} নাম্বার কপি করুন`}
+                      >
+                        {copiedMethod === method ? (
+                          <Check className="h-3 w-3 text-[#1B6B4A]" />
+                        ) : (
+                          <Copy className="h-3 w-3" />
+                        )}
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="font-mono text-xs text-[#6D5B54] tabular-nums">
+                      {isEn ? 'No number set' : 'নাম্বার দেওয়া হয়নি'}
+                    </span>
+                  )}
                 </div>
 
                 <div className="mt-4 flex justify-center">
@@ -615,7 +701,7 @@ export function TenantPaymentQrDisplay({
   function handleLaunchApp(method: QrMethod, number: string) {
     const clean = normalizeWalletNumber(number);
     if (clean) {
-      void copyTextSafely(clean);
+      copyBeforeAppLaunch(clean);
     }
     setLaunchedMethod(method);
     window.setTimeout(() => {
@@ -811,7 +897,7 @@ export function TenantPaymentQrDisplay({
                           </a>
                           <a
                             href={appLinks.ussdDialHref}
-                            onClick={() => void copyTextSafely(cleanNumber)}
+                            onClick={() => copyBeforeAppLaunch(cleanNumber)}
                             className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#DFD3C1] bg-[#FAF4EA] px-2.5 py-1.5 text-[11.5px] font-semibold text-[#3D2A29] transition-colors hover:bg-[#EFE6D8] whitespace-nowrap"
                           >
                             <Phone className="h-3 w-3" />

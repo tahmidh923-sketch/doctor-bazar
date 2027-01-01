@@ -69,7 +69,7 @@ export function getWalletAppLinks(method: WalletMethod, userAgent?: string): Wal
   const cfg = WALLET_CONFIG[method];
   const platform = detectMobilePlatform(userAgent);
   const encodedFallback = encodeURIComponent(cfg.playStoreUrl);
-  const androidIntentUrl = `intent://#Intent;package=${cfg.packageName};S.browser_fallback_url=${encodedFallback};end`;
+  const androidIntentUrl = `intent://#Intent;package=${cfg.packageName};action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=${encodedFallback};end`;
 
   let primaryHref = cfg.playStoreUrl;
   let openInNewTab = true;
