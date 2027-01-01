@@ -944,10 +944,10 @@ html.dark .hero-showcase-bg {
 }
 
 .intro-enter-pulse {
-  animation: introButtonPulse 2s ease-out 2.1s infinite;
+  animation: introButtonPulse 2s ease-out 2.5s infinite;
 }
 
-/* Mobile-safe IntroSplash viewport + GPU-composited light, arch & text animations */
+/* Mobile-safe IntroSplash viewport + GPU-composited rotating light, arch & logo animations */
 .intro-safe-screen {
   height: 100vh;
   height: 100svh;
@@ -957,14 +957,76 @@ html.dark .hero-showcase-bg {
 }
 
 .intro-halo-animate {
-  animation: introArchBackdropGlow 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation:
+    introArchBackdropGlow 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    introHaloBreath 3.6s ease-in-out 1.5s infinite;
+}
+
+@keyframes introHaloBreath {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes introGoldenRaysSpin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.intro-golden-rays {
+  background: conic-gradient(
+    from 0deg,
+    rgba(248, 217, 128, 0) 0deg,
+    rgba(248, 217, 128, 0.16) 28deg,
+    rgba(248, 217, 128, 0) 64deg,
+    rgba(16, 185, 129, 0.11) 115deg,
+    rgba(248, 217, 128, 0) 150deg,
+    rgba(255, 243, 196, 0.2) 198deg,
+    rgba(248, 217, 128, 0) 242deg,
+    rgba(16, 185, 129, 0.1) 292deg,
+    rgba(248, 217, 128, 0) 360deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 14%, rgba(0, 0, 0, 0.55) 42%, rgba(0, 0, 0, 0) 70%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 14%, rgba(0, 0, 0, 0.55) 42%, rgba(0, 0, 0, 0) 70%);
+  border-radius: 9999px;
+  animation: introGoldenRaysSpin 9s linear infinite;
+  will-change: transform;
+}
+
+@keyframes introOrbitRingSpin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(-360deg);
+  }
+}
+
+.intro-orbit-ring {
+  border: 1.5px dashed rgba(248, 217, 128, 0.34);
+  box-shadow: 0 0 24px -8px rgba(248, 217, 128, 0.35);
+  animation: introOrbitRingSpin 14s linear infinite;
+  will-change: transform;
 }
 
 .intro-arch-glow-animate {
-  animation: introHaloWake 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+  animation: introHaloWake 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
 }
 
 @keyframes introArchStrokeDraw {
+  0% {
+    opacity: 0.2;
+  }
   12% {
     opacity: 1;
   }
@@ -975,45 +1037,67 @@ html.dark .hero-showcase-bg {
 }
 
 .intro-arch-outer-draw {
-  animation: introArchStrokeDraw 1.05s cubic-bezier(0.32, 0.85, 0.3, 1) 0.04s forwards;
+  animation: introArchStrokeDraw 1.15s cubic-bezier(0.28, 0.85, 0.3, 1) 0.04s forwards;
 }
 
 .intro-arch-inner-draw {
-  animation: introArchStrokeDraw 0.95s cubic-bezier(0.32, 0.85, 0.3, 1) 0.22s forwards;
+  animation: introArchStrokeDraw 1.05s cubic-bezier(0.28, 0.85, 0.3, 1) 0.22s forwards;
+}
+
+@keyframes introArchCometRun {
+  0% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0.9;
+  }
+}
+
+.intro-arch-comet {
+  opacity: 0;
+  animation: introArchCometRun 2.8s linear 0.75s infinite;
 }
 
 .intro-star-apex {
   transform-box: fill-box;
   transform-origin: center;
   animation:
-    introStarPopHold 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.65s both,
-    introStarSoftTwinkle 2s ease-in-out 1.3s infinite;
+    introStarPopHold 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.72s both,
+    introStarSoftTwinkle 2s ease-in-out 1.4s infinite;
 }
 
 .intro-star-side-a {
   transform-box: fill-box;
   transform-origin: center;
   animation:
-    introStarPopHold 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s both,
-    introStarSoftTwinkle 2.2s ease-in-out 1.45s infinite;
+    introStarPopHold 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.88s both,
+    introStarSoftTwinkle 2.2s ease-in-out 1.5s infinite;
 }
 
 .intro-star-side-b {
   transform-box: fill-box;
   transform-origin: center;
   animation:
-    introStarPopHold 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.92s both,
-    introStarSoftTwinkle 2.35s ease-in-out 1.55s infinite;
+    introStarPopHold 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 1.02s both,
+    introStarSoftTwinkle 2.35s ease-in-out 1.65s infinite;
 }
 
-@keyframes introLogoBloom {
+@keyframes introLogoGrowIn {
   0% {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(0.8);
+    opacity: 0.12;
+    transform: translate3d(0, 14px, 0) scale(0.56);
   }
   65% {
     opacity: 1;
-    transform: translate3d(0, -1px, 0) scale(1.04);
+    transform: translate3d(0, -2px, 0) scale(1.045);
   }
   100% {
     opacity: 1;
@@ -1021,23 +1105,107 @@ html.dark .hero-showcase-bg {
   }
 }
 
-.intro-logo-pop {
-  animation: introLogoBloom 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+@keyframes introLogoAliveFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) scale(1.038);
+  }
+}
+
+.intro-logo-stage {
+  animation:
+    introLogoGrowIn 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both,
+    introLogoAliveFloat 3s ease-in-out 1.3s infinite;
   will-change: transform, opacity;
 }
 
+.intro-logo-bezel {
+  background: rgba(212, 166, 74, 0.28);
+}
+
+@keyframes introLogoRingRotate {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.intro-logo-ring-spin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 175%;
+  height: 175%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(212, 166, 74, 0.14) 0deg,
+    rgba(212, 166, 74, 0.18) 185deg,
+    #d4a64a 240deg,
+    #fff7d6 292deg,
+    #f6cf71 325deg,
+    rgba(212, 166, 74, 0.14) 360deg
+  );
+  animation: introLogoRingRotate 2.6s linear infinite;
+  will-change: transform;
+}
+
+@keyframes introLogoSheenSweep {
+  0% {
+    transform: translate3d(-155%, 0, 0) rotate(24deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.92;
+  }
+  58% {
+    transform: translate3d(165%, 0, 0) rotate(24deg);
+    opacity: 0.92;
+  }
+  66%,
+  100% {
+    transform: translate3d(165%, 0, 0) rotate(24deg);
+    opacity: 0;
+  }
+}
+
+.intro-logo-sheen {
+  position: absolute;
+  top: -35%;
+  bottom: -35%;
+  left: 0;
+  width: 48%;
+  opacity: 0;
+  transform: translate3d(-155%, 0, 0) rotate(24deg);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 245, 196, 0) 0%,
+    rgba(255, 245, 196, 0.38) 42%,
+    rgba(255, 255, 255, 0.52) 52%,
+    rgba(248, 217, 128, 0.28) 65%,
+    rgba(255, 245, 196, 0) 100%
+  );
+  animation: introLogoSheenSweep 2.9s ease-in-out 0.65s both infinite;
+  will-change: transform, opacity;
+}
+
+/* 'ডাক্তার বাজার' rises cleanly AFTER the arch draws and logo grows in */
 .intro-brand-rise {
-  animation: introTitleGlowIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.82s both;
+  animation: introTitleGlowIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) 1.28s both;
   will-change: transform, opacity;
 }
 
 .intro-divider-line {
   transform-origin: center;
-  animation: introDividerExpand 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.05s both;
+  animation: introDividerExpand 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.5s both;
 }
 
 .intro-greet-rise {
-  animation: introStaggerRise 0.68s cubic-bezier(0.22, 1, 0.36, 1) 1.15s both;
+  animation: introStaggerRise 0.68s cubic-bezier(0.22, 1, 0.36, 1) 1.66s both;
   will-change: transform, opacity;
 }
 
@@ -1063,41 +1231,42 @@ html.dark .hero-showcase-bg {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 12px rgba(253, 230, 138, 0.28));
-  animation: introGoldShimmerSweep 2.6s ease-in-out 1.15s infinite;
+  filter: drop-shadow(0 0 12px rgba(253, 230, 138, 0.34));
+  animation: introGoldShimmerSweep 2.6s ease-in-out 1.6s infinite;
 }
 
 .intro-progress-bar {
-  animation: introProgressFill var(--intro-total, 4600ms) linear forwards;
+  animation: introProgressFill var(--intro-total, 5200ms) linear forwards;
   will-change: transform;
 }
 
-/* Slightly snappier light/text entrance on mobile phones (< 640px) */
+/* Slightly snappier pacing on mobile phones (< 640px) while keeping all motion clearly visible */
 @media (max-width: 639px) {
   .intro-arch-outer-draw {
-    animation-duration: 0.88s;
+    animation-duration: 1s;
   }
   .intro-arch-inner-draw {
-    animation-duration: 0.8s;
-    animation-delay: 0.16s;
+    animation-duration: 0.92s;
+    animation-delay: 0.18s;
   }
-  .intro-logo-pop {
-    animation-duration: 0.6s;
-    animation-delay: 0.32s;
+  .intro-logo-stage {
+    animation:
+      introLogoGrowIn 1s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both,
+      introLogoAliveFloat 2.8s ease-in-out 1.15s infinite;
   }
   .intro-brand-rise {
-    animation-duration: 0.58s;
-    animation-delay: 0.62s;
+    animation-duration: 0.62s;
+    animation-delay: 1.08s;
   }
   .intro-divider-line {
-    animation-delay: 0.82s;
+    animation-delay: 1.28s;
   }
   .intro-greet-rise {
-    animation-duration: 0.58s;
-    animation-delay: 0.9s;
+    animation-duration: 0.6s;
+    animation-delay: 1.42s;
   }
   .intro-enter-pulse {
-    animation-delay: 1.7s;
+    animation-delay: 2.1s;
   }
 }
 
@@ -1120,51 +1289,8 @@ html.dark .hero-showcase-bg {
   .phone-live-pulse,
   .phone-live-dot,
   .phone-live-bar,
-  .phone-live-btn,
-  .intro-enter-pulse,
-  .intro-halo-animate,
-  .intro-arch-glow-animate,
-  .intro-arch-outer-draw,
-  .intro-arch-inner-draw,
-  .intro-star-apex,
-  .intro-star-side-a,
-  .intro-star-side-b,
-  .intro-logo-pop,
-  .intro-brand-rise,
-  .intro-divider-line,
-  .intro-greet-rise,
-  .intro-title-shimmer,
-  .intro-progress-bar {
+  .phone-live-btn {
     animation: none !important;
-  }
-
-  /* Keep IntroSplash fully visible & glowing even if a phone enables Reduce Motion / Battery Saver */
-  .intro-halo-animate,
-  .intro-arch-glow-animate,
-  .intro-star-apex,
-  .intro-star-side-a,
-  .intro-star-side-b,
-  .intro-logo-pop,
-  .intro-brand-rise,
-  .intro-divider-line,
-  .intro-greet-rise {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .intro-arch-outer-draw,
-  .intro-arch-inner-draw {
-    stroke-dashoffset: 0 !important;
-    opacity: 1 !important;
-  }
-
-  .intro-title-shimmer {
-    background-image: none;
-    color: #fff7e2 !important;
-  }
-
-  .intro-progress-bar {
-    transform: scaleX(1) !important;
   }
 
   .hero-live-headline {
