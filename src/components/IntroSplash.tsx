@@ -6,8 +6,8 @@ interface IntroSplashProps {
   marketName?: string;
 }
 
-const DESKTOP_DURATION_MS = 5100;
-const MOBILE_DURATION_MS = 5000;
+const DESKTOP_DURATION_MS = 5600;
+const MOBILE_DURATION_MS = 5500;
 
 // Exact silhouette of the real app logo's rounded border and Madinah/Mihrab ogee arch (0 0 100 100 space)
 const LOGO_ARCH_PATH =
@@ -99,7 +99,7 @@ export function IntroSplash({ ready, marketName = 'ডাক্তার বা�
       <div aria-hidden="true" className="intro-l4-aura pointer-events-none" />
 
       {/* Centered Logo Stage — ZERO visible text, pure 4-stage Google-smooth reveal */}
-      <div className="intro-l4-stage relative h-[188px] w-[188px] sm:h-[232px] sm:w-[232px]">
+      <div className="intro-l4-stage relative h-[180px] w-[180px] sm:h-[224px] sm:w-[224px]">
         <svg
           viewBox="0 0 100 100"
           className="h-full w-full overflow-visible"
