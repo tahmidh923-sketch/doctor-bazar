@@ -20,6 +20,7 @@ const WALLET_CONFIG: Record<
   WalletMethod,
   {
     packageName: string;
+    androidScheme: string;
     playStoreUrl: string;
     appStoreUrl: string;
     iosSchemeUrl: string;
@@ -29,6 +30,7 @@ const WALLET_CONFIG: Record<
 > = {
   bkash: {
     packageName: 'com.bKash.customerapp',
+    androidScheme: 'bkash',
     playStoreUrl: 'https://play.google.com/store/apps/details?id=com.bKash.customerapp',
     appStoreUrl: 'https://apps.apple.com/us/app/bkash/id1351183172',
     iosSchemeUrl: 'bkash://',
@@ -37,6 +39,7 @@ const WALLET_CONFIG: Record<
   },
   nagad: {
     packageName: 'com.konasl.nagad',
+    androidScheme: 'nagad',
     playStoreUrl: 'https://play.google.com/store/apps/details?id=com.konasl.nagad',
     appStoreUrl: 'https://apps.apple.com/app/nagad/id1463140902',
     iosSchemeUrl: 'nagad://',
@@ -69,7 +72,7 @@ export function getWalletAppLinks(method: WalletMethod, userAgent?: string): Wal
   const cfg = WALLET_CONFIG[method];
   const platform = detectMobilePlatform(userAgent);
   const encodedFallback = encodeURIComponent(cfg.playStoreUrl);
-  const androidIntentUrl = `intent://#Intent;package=${cfg.packageName};action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=${encodedFallback};end`;
+  const androidIntentUrl = `intent://#Intent;package=${cfg.packageName};scheme=${cfg.androidScheme};S.browser_fallback_url=${encodedFallback};end`;
 
   let primaryHref = cfg.playStoreUrl;
   let openInNewTab = true;

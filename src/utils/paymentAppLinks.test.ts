@@ -34,10 +34,16 @@ test('getWalletAppLinks returns Android intent, iOS scheme, and desktop store li
   assert.equal(androidBkash.platform, 'android');
   assert.equal(androidBkash.openInNewTab, false);
   assert.ok(androidBkash.primaryHref.startsWith('intent://#Intent;package=com.bKash.customerapp;'));
-  assert.ok(androidBkash.primaryHref.includes('action=android.intent.action.MAIN;'));
-  assert.ok(androidBkash.primaryHref.includes('category=android.intent.category.LAUNCHER;'));
+  assert.ok(androidBkash.primaryHref.includes('scheme=bkash;'));
+  assert.ok(!androidBkash.primaryHref.includes('category=android.intent.category.LAUNCHER'));
   assert.ok(androidBkash.primaryHref.includes('S.browser_fallback_url='));
   assert.equal(androidBkash.ussdDialHref, 'tel:*247%23');
+
+  const androidNagad = getWalletAppLinks('nagad', 'Linux; Android 14');
+  assert.ok(androidNagad.primaryHref.startsWith('intent://#Intent;package=com.konasl.nagad;'));
+  assert.ok(androidNagad.primaryHref.includes('scheme=nagad;'));
+  assert.ok(!androidNagad.primaryHref.includes('category=android.intent.category.LAUNCHER'));
+  assert.ok(androidNagad.primaryHref.includes('S.browser_fallback_url='));
 
   const iosNagad = getWalletAppLinks('nagad', 'iPhone; CPU iPhone OS 17');
   assert.equal(iosNagad.packageName, 'com.konasl.nagad');
