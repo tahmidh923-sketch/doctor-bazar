@@ -6,8 +6,8 @@ interface IntroSplashProps {
   marketName?: string;
 }
 
-const DESKTOP_DURATION_MS = 5500;
-const MOBILE_DURATION_MS = 5100;
+const DESKTOP_DURATION_MS = 4800;
+const MOBILE_DURATION_MS = 4700;
 
 // Exact silhouette of the real app logo's rounded border and Madinah/Mihrab ogee arch (0 0 100 100 space)
 const LOGO_ARCH_PATH =
